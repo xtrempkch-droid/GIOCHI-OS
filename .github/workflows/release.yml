@@ -200,19 +200,24 @@ jobs:
           #
           # Os padrões abaixo são exatamente o que `apps.mjs` lê — `apps.json`,
           # `metadata.json`, `forge.json`, `capa.png`, `bin/` e `assets/` — e
-          # foram conferidos contra a árvore commitada: 39 de 39 arquivos, sem
-          # sobra. `capa.png` e `bin/` são lidos pelo validador, então um
-          # padrão errado falha com erro, não em silêncio.
+          # foram conferidos contra a árvore commitada. `capa.png` e `bin/` são
+          # lidos pelo validador, então um padrão errado falha com erro, não em
+          # silêncio.
+          #
+          # `**` e não `*`: desde 01/12/2026 o catálogo separa os apps em
+          # `app/device/` e `app/pc/`, e cada `folder` do `apps.json` carrega
+          # esse nível. Com `*` o checkout materializava só `apps.json`, a fase
+          # `apps` não achava nenhuma pasta e o release parava em `pasta_ausente`.
           fetch-depth: 1
           filter: blob:none
           sparse-checkout: |
             /app/apps.json
-            /app/*/metadata.json
-            /app/*/forge.json
-            /app/*/capa.png
-            /app/*/bin/
-            /app/*/assets/
-            /app/*/config/
+            /app/**/metadata.json
+            /app/**/forge.json
+            /app/**/capa.png
+            /app/**/bin/
+            /app/**/assets/
+            /app/**/config/
           sparse-checkout-cone-mode: false
 
       - name: Conferir o recorte do catálogo de apps

@@ -1,0 +1,158 @@
+/* Guia de uso — o que a página do site não precisa e o texto longo sim.
+   Entra DEPOIS de style.css, inline no arquivo gerado: um `<link>` a mais seria
+   uma segunda dependência para a página que existe justamente para ser lida. */
+
+.pular{
+  position:absolute;left:-9999px;top:0;
+  background:var(--panel);color:var(--text);padding:10px 14px;z-index:30;
+  border:1px solid var(--line2);border-radius:0 0 var(--radius) 0;
+}
+.pular:focus{left:0}
+
+.top .voltar{
+  min-height:34px;padding:0 12px;font-size:13px;
+  display:inline-flex;align-items:center;
+}
+
+/* ── o texto ───────────────────────────── */
+.ajuda{padding:44px 0 72px}
+.ajuda .wrap{max-width:900px}
+
+.ajuda h1{
+  font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-0.8px;
+  margin-bottom:20px;
+}
+.ajuda h2{
+  font-size:clamp(20px,2.6vw,26px);letter-spacing:-0.4px;
+  margin:52px 0 14px;padding-top:26px;border-top:1px solid var(--line);
+  scroll-margin-top:80px;
+}
+/* Filho direto do `.wrap`: o `h2` do sumário também é `h2`, e ele não é uma
+   seção do texto — sem o escopo, a regra de "primeira seção" empurraria o
+   título do sumário para baixo dentro do próprio cartão. */
+.ajuda .wrap > h2:first-of-type{border-top:0;padding-top:0;margin-top:34px}
+.ajuda h3{
+  font-size:17px;margin:30px 0 10px;color:var(--text);scroll-margin-top:80px;
+}
+.ajuda h1,.ajuda h2,.ajuda h3{text-wrap:balance}
+
+.ajuda p{margin:0 0 14px;max-width:78ch}
+.ajuda p:last-child{margin-bottom:0}
+
+.ajuda ul,.ajuda ol{margin:0 0 16px;padding-inline-start:22px}
+.ajuda li{margin-bottom:8px;max-width:76ch}
+.ajuda li > p{margin:0 0 8px}
+.ajuda li > ul,.ajuda li > ol{margin:8px 0 0}
+.ajuda li::marker{color:var(--faint)}
+.ajuda ol > li::marker{color:var(--accent);font-family:var(--mono);font-size:13px}
+
+.ajuda a{text-decoration:underline;text-decoration-color:rgba(102,192,244,0.4)}
+.ajuda a:hover{text-decoration-color:var(--accent)}
+
+/* `code` inline: sem isto o caminho no meio da frase fica do mesmo peso do
+   texto e some — e é o caminho que a pessoa precisa copiar. */
+.ajuda code{
+  background:rgba(0,0,0,0.45);border:1px solid var(--line);
+  padding:1px 5px;border-radius:5px;
+  font-size:0.88em;color:var(--accent);
+  overflow-wrap:anywhere;
+}
+.ajuda pre{
+  margin:0 0 18px;font-size:12.5px;line-height:1.65;
+  /* `pre` rola na horizontal: quebrar comando de shell o torna impossível de
+     copiar — é a mesma regra do `[dir="rtl"] pre` do site. */
+  overflow-x:auto;
+}
+.ajuda pre code{
+  background:none;border:0;padding:0;font-size:inherit;color:var(--accent);
+  overflow-wrap:normal;
+}
+
+.ajuda blockquote{
+  margin:0 0 18px;padding:14px 18px;
+  border-inline-start:3px solid var(--accent);
+  background:rgba(102,192,244,0.06);
+  border-radius:0 var(--radius) var(--radius) 0;
+  max-width:78ch;
+}
+.ajuda blockquote p{max-width:none;margin:0}
+.ajuda blockquote strong{color:var(--warn)}
+
+/* ── tabelas ───────────────────────────── */
+/*
+   `tabela-rolavel`, e não `tabela`: o `style.css` do site já usa `.tabela` para a
+   tabela de aparelhos, com `min-width:640px` e células `white-space:nowrap`. O
+   nome curto herdava as duas coisas e cada tabela do guia virava uma faixa de
+   1.400 px que estourava a página no celular. Medido a 500 px de largura.
+*/
+.tabela-rolavel{overflow-x:auto;margin:0 0 18px}
+.ajuda .tabela-rolavel table{
+  width:100%;border-collapse:collapse;font-size:13px;
+  min-width:420px;
+}
+.ajuda th,.ajuda td{
+  border:1px solid var(--line);padding:8px 11px;
+  text-align:start;vertical-align:top;
+}
+.ajuda thead th{
+  background:rgba(120,160,200,0.09);color:var(--text);
+  font-size:12px;letter-spacing:0.3px;text-transform:uppercase;
+}
+.ajuda tbody tr:nth-child(even){background:rgba(15,22,33,0.55)}
+/* Célula quebra o caminho longo em vez de alargar a tabela: no celular, uma
+   tabela de 1.400 px é rolagem horizontal para ler três colunas. */
+.ajuda td code{white-space:normal;overflow-wrap:anywhere}
+.ajuda .t-r{text-align:end}
+.ajuda .t-c{text-align:center}
+
+/* ── sumário ───────────────────────────── */
+/*
+   Sem marcadores: os títulos JÁ começam com o número da seção ("5. A loja",
+   "5.1 Prepare o PC"). O marcador automático do `<ol>` punha um "1., 2., 3."
+   em cima disso e o sumário lia "6. 5. A loja" com "1. 5.1 …" logo abaixo —
+   duas numerações discordando no mesmo lugar. A numeração é do texto; o
+   sumário só recua o nível.
+*/
+.sumario{
+  margin:28px 0 8px;padding:20px 22px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);
+}
+.sumario h2{
+  margin:0 0 14px;padding:0;border:0;
+  font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);
+}
+.sumario ol{
+  list-style:none;margin:0;padding:0;
+  display:grid;gap:5px 26px;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+}
+.sumario li{margin:0;max-width:none;font-size:14px;line-height:1.45}
+.sumario ol ol{
+  grid-template-columns:1fr;gap:4px;
+  margin:6px 0 2px;padding-inline-start:14px;
+  border-inline-start:2px solid var(--line);
+}
+.sumario ol ol li{font-size:13px;color:var(--dim)}
+.sumario a{text-decoration:none}
+.sumario a:hover{text-decoration:underline}
+
+.foot .wrap{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+
+@media (max-width:640px){
+  .ajuda{padding:28px 0 56px}
+  .ajuda h2{margin-top:40px;padding-top:20px}
+  /* Só a tabela que é filha direta da coluna ganha a sangria até a borda; a
+     que está dentro de um item de lista mantém o recuo do item. */
+  .ajuda .wrap > .tabela-rolavel{margin-inline:-24px;padding-inline:24px}
+  .sumario ol{grid-template-columns:1fr}
+}
+
+@media print{
+  .top,.foot,.sumario,.pular{display:none}
+  body{background:#fff;color:#000}
+  .ajuda a{color:#000}
+  .ajuda code,.ajuda pre{background:#f4f4f4;color:#000;border-color:#ccc}
+  .ajuda h2{break-after:avoid}
+  .ajuda pre,.tabela-rolavel{break-inside:avoid}
+}

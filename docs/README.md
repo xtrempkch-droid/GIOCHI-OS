@@ -1,5 +1,9 @@
 # Documentação — Giochi os
 
+- [Guia de uso](guia-uso.md) — para quem usa o sistema: gravar a imagem, o
+  launcher, instalar apps e jogos pela loja, sideload e o que ainda não existe.
+  Publicado também em HTML (`docs/guia-uso.html`, gerado do `.md`), que é o que
+  o site linka.
 - [Junção](juncao.md) — contrato entre os dois repositórios, as duas fases, o
   contrato de entrada do controle virtual (`Giochi Gamepad`) e o que cada fase
   verifica.

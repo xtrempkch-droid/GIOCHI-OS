@@ -12,7 +12,9 @@
     "test": "node tests/run-all.mjs",
     "apps": "node scripts/assemble.mjs apps",
     "package": "node scripts/assemble.mjs package",
-    "site": "node scripts/build-site.mjs"
+    "site": "node scripts/build-site.mjs",
+    "help": "node scripts/build-help.mjs",
+    "help:check": "node scripts/build-help.mjs --check"
   },
   "keywords": [
     "giochi",

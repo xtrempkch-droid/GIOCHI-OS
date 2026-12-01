@@ -41,10 +41,10 @@ Repositório no GitHub: `https://github.com/xtrempkch-droid/GIOCHI-OS`.
   `release-assets`.
 - `site/template.html` + `site/assets/style.css`, com card próprio para alvo
   virtual (bloco "Como iniciar no QEMU" e download do kernel).
-- 133 testes em `tests/pipeline.test.mjs`.
+- 146 testes em `tests/pipeline.test.mjs`.
 - Workflows: `validate.yml` (testes) e `release.yml` (`discover` → `package`
   matriz → `publish` → `deploy`).
-- Documentação em `docs/` (4 páginas, incluindo `regras.md`).
+- Documentação em `docs/` (6 arquivos, incluindo `guia-uso.md`/`.html` e `regras.md`).
 
 ### Validado nesta sessão
 
@@ -117,6 +117,8 @@ Giochi os/
 │   └── run-all.mjs
 └── docs/
     ├── README.md
+    ├── guia-uso.md            # fonte do guia
+    ├── guia-uso.html          # guia publicado (gerado, commitado)
     ├── juncao.md
     ├── site.md
     └── regras.md
@@ -133,6 +135,11 @@ forma.
 
 Campos usados aqui: `id`, `folder`, `status`, `distribution`. A licença vem do
 `metadata.json` de cada app.
+
+Desde 01/12/2026 o `folder` carrega um nível: os apps do aparelho estão em
+`app/device/` e os de PC em `app/pc/`, e o índice diz `folder: "device/musica"`
+ou `folder: "pc/store"`. A fase `apps` junta `appsRoot + folder`; o `id` continua
+sendo a chave e o nome da pasta no aparelho.
 
 ### Entrada — catálogo de jogos (`GIOCHI-GAMES`)
 
@@ -849,3 +856,110 @@ envelhece separada da fonte.
   evento chegando no daemon e o port rodando. `SKIP` justificado, não silêncio.
 - **Citar o commit do build** em todo relatório de medição: §11 passou a trazer o
   commit da imagem (`37e08b1`, run `45905065339`) junto dos números da `v0.1.4`.
+
+## 7.16 Decisões (01/12/2026, o catálogo mudou de layout)
+
+O GIOCHI-APP reorganizou `app/` em duas pastas: `app/device/` (o que roda no
+aparelho) e `app/pc/` (forge, store, painel e loja). O `apps.json` acompanhou —
+`folder` agora é `device/launcher`, `pc/store` e assim por diante. A junção não
+importa nada de lá, mas o contrato `appsRoot + folder` e o recorte do CI
+dependem dessa forma.
+
+- **A leitura do catálogo já aceitava.** `loadApps` resolve
+  `path.join(appsRoot, folder)`, então `folder: "device/musica"` funciona sem
+  mudança. O que quebraria era o **recorte do CI** e o teste que fixava a forma
+  textual do padrão.
+- **O `sparse-checkout` do `release.yml` passou de `/app/*/` para `/app/**/`.**
+  `*` não cruza `/`: com o layout novo o checkout materializava só `apps.json`,
+  a fase `apps` respondia `pasta_ausente` e o release parava antes de empacotar.
+  Medido num clone parcial de verdade
+  (`git clone --filter=blob:none` + `sparse-checkout set --stdin --no-cone`):
+  43 arquivos, os 3 apps de imagem completos e `check-checkout` verde.
+- **O teste deixou de conferir a string e passou a conferir os caminhos.** Ele
+  extrai os padrões do workflow e casa com caminhos reais
+  (`/app/device/launcher/metadata.json`, `/app/pc/store/metadata.json`) usando a
+  semântica do `.gitignore` (`**` casa zero ou mais diretórios). Um padrão que
+  "parece certo" mas não casa agora reprova. Também confirma que
+  `/app/device/launcher/src/main.rs` continua **fora** — senão o clone parcial
+  perde o sentido.
+- **`_template` também entra no recorte.** Não é app (não está no `apps.json`),
+  é modelo; materializá-lo custa alguns KB e evita um padrão especial.
+- **A pasta `pc/` não é lida para empacotar**, porque os quatro apps de PC são
+  `distribution: "host"` e são pulados antes de tocar no disco. O padrão cobre
+  mesmo assim: se um deles virar `store`, a fase `apps` precisa do
+  `metadata.json` para listá-lo em `apps.store`.
+
+### O help de uso
+
+- **`docs/guia-uso.md` é para quem usa, não para quem compila.** Gravar o
+  cartão, controles do launcher, as quatro raízes (`/opt/giochi/{apps,games}` e
+  `/user/{apps,games}`), o painel no PC, os dois modos de envio (SSH instala,
+  cartão só copia), sideload/PortMaster/itch.io e — a parte que evita promessa
+  vazia — o que ainda não existe.
+- **O `README.txt` da release ganhou a seção de uso.** Ele é o único texto que
+  acompanha a imagem; dizer só como gravar deixa o usuário com o sistema ligado e
+  nenhuma pista de que a loja roda no PC. O alvo virtual recebe só o link do
+  guia, porque ali não há console para o painel achar.
+- **O site ganhou `nav.guide` nos dez idiomas.** Um link no submenu "Instalar"
+  e um card depois dos passos de gravação ("Usar o sistema") apontam para o
+  guia. A página publicada foi **regenerada dos manifestos da `v0.1.5.1`** (não
+  do `dist/` local, que está na 0.1.2): o diff contra a página commitada é
+  exatamente os dois links, as três chaves novas no dicionário e a data. Um
+  teste garante que o dicionário tem as chaves nos dez idiomas e que nenhuma
+  ficou sem uso.
+
+### O guia em HTML (01/12/2026, pedido do dono)
+
+O guia em Markdown só é confortável para quem já está no repositório. Quem
+acabou de gravar o cartão quer ler no navegador — então existe uma **página de
+ajuda navegável**, `docs/guia-uso.html`, publicada junto com o site.
+
+- **O HTML é derivado, não escrito.** `scripts/lib/markdown.mjs` converte o
+  subconjunto que a documentação usa e `scripts/lib/help.mjs` monta a página com
+  o CSS do site inline, sumário gerado dos títulos e links de `.md` apontados
+  para o GitHub (no Pages um `.md` é texto cru). Duas cópias do mesmo texto
+  divergem no primeiro dia em que alguém corrigir só uma, e a cópia que
+  envelhece é a que o visitante abre.
+- **`node scripts/build-help.mjs --check` reprova HTML atrasado.** Um teste
+  compara o arquivo commitado com o que o Markdown produz; editar o `.md` e
+  esquecer de regerar falha em vez de publicar o texto antigo em silêncio.
+- **O renderizador foi feito aqui porque o repositório é só Node.** Uma
+  dependência de npm seria o primeiro `node_modules` do projeto, e o subconjunto
+  é pequeno e fechado. O que custou de verdade foi **lista com bloco dentro**:
+  o guia tem uma tabela dentro de um item numerado, e a implementação ingênua
+  parte a lista em duas — o item seguinte recomeça em 1. Há teste fixando isso,
+  além de `<` escapado, comentário de shell dentro de cerca e link com
+  esquema perigoso virando `#`.
+- **Link relativo, como os downloads.** O guia é um segundo arquivo no
+  repositório; `docs/guia-uso.html` resolve na raiz do Pages, numa subpasta e
+  aberto do disco. A página de ajuda é autossuficiente: estilo inline, favicon
+  em `data:`, nenhum `<script>` — e um teste recusa subrecurso externo, âncora
+  sem `id` e qualquer script.
+- **O `README.txt` da release aponta para a página no Pages**, não para o
+  Markdown: é o texto que a pessoa lê logo depois de gravar.
+
+Revisão da página, com os três defeitos que só aparecem olhando o resultado:
+
+- **A classe `tabela` já era do site.** O `style.css` usa `.tabela` para a
+  tabela de aparelhos (`min-width:640px`, células `nowrap`), e as tabelas do
+  guia herdavam isso: cada uma virava uma faixa de ~1.400 px e a página inteira
+  ganhava rolagem horizontal a 500 px de largura — medido no Chrome headless.
+  Agora é `.tabela-rolavel`, e um teste recusa qualquer classe de tabela do guia
+  que já esteja estilizada pelo site: nome curto em folha de estilo global é
+  colisão esperando acontecer.
+- **Sumário com duas numerações.** Os títulos já começam com o número da seção
+  ("5. A loja", "5.1 Prepare o PC"), e o `<ol>` do sumário somava "1., 2., 3."
+  por cima — lia-se "6. 5. A loja" com "1. 5.1 …" logo abaixo. O sumário passou
+  a não ter marcador: a numeração é do texto e o nível é indicado por recuo. A
+  sangria da tabela até a borda no celular também ficou restrita ao filho direto
+  da coluna, senão a tabela dentro de um item de lista saía do recuo do item.
+- **Os rótulos dos dez idiomas avisam que o guia é em português.** A página é
+  pt-BR (traduzir 500 linhas em dez idiomas não se mantém), e um link rotulado
+  "User guide" levando a uma página em português é surpresa. Fora do português o
+  rótulo é "User guide (pt-BR)", que funciona em qualquer alfabeto.
+
+E um dado **errado** que a revisão pegou: o guia dizia "se instalar com o
+launcher aberto, saia e abra de novo". Desde `c752a67` (01/12/2026, mesmo dia) o
+launcher relê o disco a cada 2 s e o cartão novo aparece sozinho — o log diz
+`catálogo: entrou o app «x»`. Documentação que descreve o comportamento de
+ontem é o mesmo tipo de defeito que manifesto que anuncia app ausente.

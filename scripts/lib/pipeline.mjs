@@ -736,6 +736,13 @@ function readBuildrootVersion(systemDir) {
   }
 }
 
+/** O guia de uso publicado — o README da release aponta para ele.
+ *
+ * A página HTML, e não o Markdown: quem acabou de gravar o cartão quer ler no
+ * navegador. O `.md` está a um clique de distância, pelo rodapé do guia. */
+const GUIA_DE_USO =
+  "https://xtrempkch-droid.github.io/GIOCHI-OS/docs/guia-uso.html";
+
 function readmeFor(release) {
   const lines = [
     `Giochi OS — ${release.device.name}`,
@@ -781,6 +788,8 @@ function readmeFor(release) {
       "Este arquivo é um disco de máquina virtual. Ele NÃO vai para cartão SD:",
       "gravar num cartão não produz um aparelho que inicializa.",
       "",
+      `Guia de uso completo: ${GUIA_DE_USO}`,
+      "",
     );
   } else {
     // O `.img.xz` NÃO vai para o cartão: `dd` copiaria bytes de xz e o cartão
@@ -798,6 +807,19 @@ function readmeFor(release) {
       `  sudo dd if=${cru} of=/dev/sdX bs=4M conv=fsync status=progress`,
       "",
       "O cartão será apagado por completo. Confira o nome do dispositivo duas vezes.",
+      "",
+      "Depois de ligar, o aparelho abre no Giochi launcher. Os apps que vieram",
+      "  na imagem estão em /opt/giochi/apps; o que você instalar fica em /user:",
+      "  apps em /user/apps e jogos em /user/games.",
+      "",
+      "Para instalar apps e jogos, a loja roda no PC (não no aparelho):",
+      "  app/pc/painel/bin/giochi-painel   (http://127.0.0.1:8710)",
+      "  Ligue o aparelho no cabo USB e use \"Enviar\" no modo ssh — ele verifica,",
+      "  envia, extrai e atualiza o catálogo. O modo cartão só copia o .giochi;",
+      "  para instalar do cartão (no repositório do Giochi app):",
+      "  bash scripts/aparelho.sh instalar-do-cartao",
+      "",
+      `Guia de uso completo: ${GUIA_DE_USO}`,
       "",
     );
   }

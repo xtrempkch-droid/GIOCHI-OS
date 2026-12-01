@@ -8,6 +8,7 @@ on:
       - "scripts/**"
       - "tests/**"
       - "site/**"
+      - "docs/**"
       - "package.json"
       # `release.yml` inválido não falha num job: o GitHub cria uma execução
       # SEM nenhum job, com a mensagem só no HTML. O teste que lê os workflows
@@ -31,6 +32,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Conferir o guia de uso em HTML
+        # O guia publicado é gerado do Markdown (`docs/guia-uso.md`). Editar o
+        # `.md` e esquecer de regerar não falha em lugar nenhum: o site passa a
+        # mostrar o texto antigo. Aqui a divergência vira erro com o comando
+        # que conserta — e o filtro de `paths` cobre `docs/**` por isso.
+        run: node scripts/build-help.mjs --check
 
       - name: Run tests
         run: node tests/run-all.mjs

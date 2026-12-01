@@ -119,7 +119,7 @@ teclado e não dependem de hover (que não existe em tela de toque).
 | Submenu | Conteúdo |
 | --- | --- |
 | Baixar | um item por aparelho + "conferir o checksum" |
-| Instalar | cartão SD, máquina virtual, checksum |
+| Instalar | cartão SD, máquina virtual, checksum, guia de uso |
 | Aparelhos | lista, tabela de requisitos e um item por aparelho |
 | Projeto | como é feito, repositórios, licenças, doação |
 | — | seletor de idioma, com os dez nomes no próprio alfabeto |
@@ -188,6 +188,35 @@ comando exibido vem de `scripts/lib/qemu.mjs`, a mesma função que gera o
 
 O CSS separa os dois com `.card-vm` (borda e badge em violeta), para ninguém
 confundir um disco de VM com uma imagem de cartão.
+
+## O guia de uso (`docs/guia-uso.html`)
+
+A página de download diz **como gravar**. Ela não diz como usar o aparelho nem
+como instalar apps — e é isso que a maioria das dúvidas pergunta depois.
+
+O guia é longo demais para caber no `index.html`, então é um arquivo separado, e
+o menu e o card de "Gravado o cartão, e agora?" apontam para ele com **link
+relativo** (`docs/guia-uso.html`) — funciona na raiz do Pages, numa subpasta e
+aberto do disco, como os downloads.
+
+O HTML é **gerado** do Markdown:
+
+```bash
+node scripts/build-help.mjs          # docs/guia-uso.md → docs/guia-uso.html
+node scripts/build-help.mjs --check  # reprova se o HTML commitado está atrasado
+```
+
+Duas cópias do mesmo texto divergem no primeiro dia em que alguém corrige só
+uma, e a que envelhece é sempre a que o visitante abre. Por isso o `.md` é a
+fonte: `scripts/lib/markdown.mjs` converte o subconjunto que a documentação usa
+(títulos com âncora, listas com blocos dentro, tabelas, código cercado, citação,
+negrito, `código` e links) e `scripts/lib/help.mjs` monta a página com o CSS do
+site **inline**, o sumário gerado dos títulos e os links de `.md` apontados para
+o GitHub (no Pages, um `.md` é texto cru).
+
+Um teste compara o arquivo commitado com o que o Markdown produz. Editar o
+Markdown e esquecer de regerar falha no CI — em vez de o site mostrar o texto
+antigo em silêncio.
 
 ## Estado
 

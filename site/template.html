@@ -50,6 +50,7 @@
               <li><a href="#cartao" data-i18n="nav.sdCard"></a></li>
               <li><a href="#qemu" data-i18n="nav.qemu"></a></li>
               <li><a href="#verificar" data-i18n="nav.checksum"></a></li>
+              <li><a href="docs/guia-uso.html" data-i18n="nav.guide"></a></li>
             </ul>
           </details>
         </li>
@@ -191,6 +192,17 @@
           <pre><code>sudo e2fsck -fn /dev/sdX2</code></pre>
           <p class="muted" data-i18n-html="write.step4note"></p>
         </div>
+      </div>
+
+      <!--
+        O próximo passo depois de gravar não é baixar nada: é usar. O guia é um
+        arquivo separado (docs/guia-uso.html) e o link é relativo — funciona na
+        raiz do Pages, numa subpasta e aberto do disco.
+      -->
+      <div class="note">
+        <h3 data-i18n="guide.cardTitle"></h3>
+        <p class="muted" data-i18n="guide.cardText"></p>
+        <p><a class="btn btn-ghost" href="docs/guia-uso.html" data-i18n="nav.guide"></a></p>
       </div>
     </div>
   </section>

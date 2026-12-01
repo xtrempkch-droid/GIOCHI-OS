@@ -41,6 +41,8 @@ import { inspectPortmaster, temOsName } from "../scripts/lib/portmaster.mjs";
 import { flattenReleaseAssets, normalizeDeviceDirs } from "../scripts/lib/release-assets.mjs";
 import { readRootfsApps } from "../scripts/lib/rootfs.mjs";
 import { generateSite } from "../scripts/lib/site.mjs";
+import { gerarGuia, resolverLink } from "../scripts/lib/help.mjs";
+import { idDeTitulo, inlineMarkdown, renderMarkdown } from "../scripts/lib/markdown.mjs";
 import { inspectSystemBuild, parseChecksums } from "../scripts/lib/system.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -117,7 +119,9 @@ function makeRegistry(appsRoot, entries) {
         schemaVersion: 1,
         apps: entries.map((entry) => ({
           id: entry.id,
-          folder: entry.id,
+          // O `folder` é relativo à raiz do catálogo; desde 01/12/2026 ele
+          // carrega o nível (`device/launcher`, `pc/store`).
+          folder: entry.folder || entry.id,
           runtime: "native",
           status: entry.status,
           distribution: entry.distribution,
@@ -532,6 +536,36 @@ test("generateSite sem cópia de imagens não destrói os downloads", async () =
 
     assert.equal(result.ok, true, JSON.stringify(result.errors));
     assert.equal(isFile(existente), true);
+  });
+});
+
+test("o modo com pasta leva o guia de uso junto", async () => {
+  // No modo com pasta a página mora em `site/dist/`; o link relativo
+  // `docs/guia-uso.html` cairia em `site/dist/docs/...`. Copiar o arquivo é o
+  // que faz o MESMO HTML funcionar nos dois modos — o template é um só.
+  await withTempDirAsync(async (dir) => {
+    const systemDir = path.join(dir, "out", "qemu-aarch64");
+    makeSystemOutput(systemDir);
+    const distDir = path.join(dir, "dist");
+    await runPackagePhase({ systemDir, outDir: distDir, version: "1.0.0" });
+
+    const outDir = path.join(dir, "site");
+    const result = generateSite({
+      distDir,
+      outDir,
+      templatePath: path.join(ROOT, "site", "template.html"),
+      stylePath: path.join(ROOT, "site", "assets", "style.css"),
+    });
+
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+    assert.equal(isFile(path.join(outDir, "docs", "guia-uso.html")), true);
+
+    // E o arquivo copiado é o mesmo do repositório — uma cópia parcial seria
+    // pior que link nenhum.
+    assert.equal(
+      readFileSync(path.join(outDir, "docs", "guia-uso.html"), "utf8"),
+      readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8"),
+    );
   });
 });
 
@@ -1518,6 +1552,55 @@ test("README de cartão cru não inventa passo de descompressão", async () => {
   });
 });
 
+test("README do cartão ensina a instalar apps e jogos pela loja", async () => {
+  // O README é o único texto que acompanha a imagem. Dizer só como gravar
+  // deixa o usuário com o sistema ligado e nenhuma pista de onde a loja roda —
+  // e ela NÃO roda no aparelho.
+  await withTempDirAsync(async (dir) => {
+    const systemDir = path.join(dir, "out", "cartao");
+    const { image } = makeSystemOutput(systemDir);
+    write(
+      path.join(systemDir, "device.json"),
+      JSON.stringify({ id: "cartao-teste", name: "Cartão de teste", arch: "arm64", buildroot: "2024.02" }),
+    );
+    write(
+      path.join(systemDir, "SHA256SUMS"),
+      [
+        `${sha256(image)}  test.img`,
+        `${sha256(readFileSync(path.join(systemDir, "device.json")))}  device.json`,
+        `${sha256(readFileSync(path.join(systemDir, "build-info.txt")))}  build-info.txt`,
+        "",
+      ].join("\n"),
+    );
+    const outDir = path.join(dir, "dist");
+
+    const result = await runPackagePhase({ systemDir, outDir, version: "1.0.0" });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+
+    const readme = readFileSync(path.join(outDir, "README.txt"), "utf8");
+    assert.match(readme, /\/opt\/giochi\/apps/, "onde estão os apps da imagem");
+    assert.match(readme, /\/user\/apps/, "onde a loja instala apps");
+    assert.match(readme, /\/user\/games/, "onde a loja instala jogos");
+    assert.match(readme, /app\/pc\/painel\/bin\/giochi-painel/, "a loja roda no PC");
+    assert.match(readme, /instalar-do-cartao/, "o modo cartão só copia; falta o instalador");
+    assert.match(readme, /docs\/guia-uso\.html/, "o guia completo tem de estar linkado");
+  });
+});
+
+test("README do alvo virtual aponta para o guia de uso", async () => {
+  await withTempDirAsync(async (dir) => {
+    const systemDir = path.join(dir, "out", "qemu");
+    makeSystemOutput(systemDir);
+
+    const outDir = path.join(dir, "dist");
+    const result = await runPackagePhase({ systemDir, outDir, version: "1.0.0" });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+
+    const readme = readFileSync(path.join(outDir, "README.txt"), "utf8");
+    assert.match(readme, /docs\/guia-uso\.html/);
+  });
+});
+
 test("site avisa para descomprimir antes de gravar no cartão", async () => {
   // O botão baixa um `.img.xz`. Quem gravar isso com `dd` produz um cartão que
   // não inicializa — e o aviso tem de estar no card, não só na seção "Gravar",
@@ -2107,14 +2190,267 @@ test("o recorte completo não acusa nada", () => {
   );
 });
 
+/** Casa um caminho com um padrão de `sparse-checkout` (sintaxe do `.gitignore`). */
+function caminhoCasaPadrao(padrao, caminho) {
+  const paraRegex = (glob) =>
+    glob
+      .split("**")
+      .map((parte) => {
+        const escapado = parte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return escapado.replace(/\\\*/g, "[^/]*").replace(/\\\?/g, "[^/]");
+      })
+      .join(".*");
+  const ehDiretorio = padrao.endsWith("/");
+  const base = ehDiretorio ? padrao.slice(0, -1) : padrao;
+  return new RegExp(`^${paraRegex(base)}${ehDiretorio ? "(/|$)" : "$"}`).test(caminho);
+}
+
+/** Os padrões do bloco de `sparse-checkout` do catálogo de apps. */
+function padroesDoCatalogoDeApps() {
+  const linhas = readFileSync(path.join(ROOT, ".github", "workflows", "release.yml"), "utf8").split(
+    "\n",
+  );
+  const inicio = linhas.findIndex((linha) => linha.trim() === "/app/apps.json");
+  assert.ok(inicio >= 0, "falta o bloco de sparse-checkout do catálogo de apps");
+  const padroes = [];
+  for (let indice = inicio; indice < linhas.length; indice += 1) {
+    const linha = linhas[indice].trim();
+    if (!linha.startsWith("/")) break;
+    padroes.push(linha);
+  }
+  return padroes;
+}
+
 test("o release.yml recorta os diretórios que a fase apps copia", () => {
   // Se os dois discordarem, o CI empacota menos que o build local.
-  const fonte = readFileSync(path.join(ROOT, ".github", "workflows", "release.yml"), "utf8");
-  for (const padrao of ["/app/*/assets/", "/app/*/config/", "/*/assets/", "/*/config/"]) {
-    assert.ok(fonte.includes(padrao), `falta o padrão ${padrao} no sparse-checkout`);
+  //
+  // O layout do catálogo virou `app/device/` + `app/pc/` em 01/12/2026. Com
+  // `/app/*/...` o checkout materializava só `apps.json`, a fase `apps`
+  // respondia `pasta_ausente` e o release parava — por isso este teste usa os
+  // caminhos reais, e não a forma textual do padrão.
+  const padroes = padroesDoCatalogoDeApps();
+  const arquivos = [
+    "/app/apps.json",
+    "/app/device/launcher/metadata.json",
+    "/app/device/launcher/capa.png",
+    "/app/device/musica/bin/giochi-musica",
+    "/app/device/launcher-star-dust/assets/icone.png",
+    "/app/pc/store/metadata.json",
+  ];
+  for (const arquivo of arquivos) {
+    assert.ok(
+      padroes.some((padrao) => caminhoCasaPadrao(padrao, arquivo)),
+      `${arquivo} ficou fora do sparse-checkout (${padroes.join(", ")})`,
+    );
   }
+  // O que é de desenvolvimento continua de fora — senão o clone parcial perde
+  // o sentido.
+  assert.equal(
+    padroes.some((padrao) => caminhoCasaPadrao(padrao, "/app/device/launcher/src/main.rs")),
+    false,
+  );
+
+  const fonte = readFileSync(path.join(ROOT, ".github", "workflows", "release.yml"), "utf8");
   assert.match(fonte, /check-checkout\.mjs --repo \.deps\/games/);
   assert.match(fonte, /check-checkout\.mjs --repo \.deps\/app/);
+});
+
+test("o catálogo aceita app em pasta aninhada (device/ e pc/)", async () => {
+  // O `folder` do `apps.json` passou a ser `device/<slug>` e `pc/<slug>`. A
+  // fase `apps` junta `appsRoot + folder`; se fosse só o `id`, a pasta não
+  // existiria e o app sumiria da imagem.
+  await withTempDirAsync(async (dir) => {
+    const root = path.join(dir, "app");
+    makeApp(path.join(root, "device"), { id: "musica" });
+    makeApp(path.join(root, "pc"), { id: "store", distribution: "host" });
+    makeRegistry(root, [
+      { id: "musica", folder: "device/musica", status: "ready", distribution: "image" },
+      { id: "store", folder: "pc/store", status: "ready", distribution: "host" },
+    ]);
+
+    const resultado = await loadApps(root);
+    assert.equal(resultado.ok, true, JSON.stringify(resultado.errors));
+    assert.deepEqual(
+      resultado.embedded.map((app) => [app.id, app.folder]),
+      [["musica", "device/musica"]],
+    );
+    assert.deepEqual(resultado.skipped.map((app) => app.id), ["store"]);
+  });
+});
+
+// ── o guia de uso em HTML ───────────────────────────────────
+//
+// O guia é publicado duas vezes: `docs/guia-uso.md` (repositório) e
+// `docs/guia-uso.html` (site). O segundo é **gerado** do primeiro, e o que
+// estes testes protegem é justamente a ligação entre os dois: editar o
+// Markdown e esquecer de regerar faria o site mostrar o texto antigo sem
+// nenhum erro.
+
+test("o markdown do guia vira HTML com o que a documentação usa", () => {
+  // O subconjunto é pequeno de propósito; se algum destes quebrar, o guia
+  // publicado perde estrutura (tabela, lista, código) sem falhar em lugar
+  // nenhum.
+  const { html, titulos } = renderMarkdown(
+    [
+      "# Título do guia",
+      "",
+      "Texto com **negrito**, `código` e \\<marcador\\>.",
+      "",
+      "1. primeiro item",
+      "",
+      "   | A | B |",
+      "   | --- | --- |",
+      "   | 1 | 2 |",
+      "",
+      "2. segundo item com `código`",
+      "",
+      "## Seção",
+      "",
+      "```bash",
+      "# isto é comentário, não título",
+      "sudo dd if=x of=y",
+      "```",
+      "",
+      "> citação com [link](secao.md).",
+    ].join("\n"),
+  );
+
+  assert.match(html, /<h1 id="titulo-do-guia">Título do guia<\/h1>/);
+  assert.match(html, /<strong>negrito<\/strong>/);
+  assert.match(html, /<code>código<\/code>/);
+  assert.match(html, /&lt;marcador&gt;/, "escape com barra invertida vira texto");
+  // O item 1 carrega uma tabela; o item 2 tem de continuar sendo o mesmo `<ol>`,
+  // senão a lista recomeça em 1 no meio.
+  assert.equal((html.match(/<ol/g) || []).length, 1, "a lista não pode ser partida pela tabela");
+  assert.ok(html.indexOf("1. ") === -1, "marcador não aparece no texto");
+  assert.match(html, /<li><p>primeiro item<\/p>\n<div class="tabela-rolavel"><table>/);
+  assert.match(html, /<li><p>segundo item com <code>código<\/code><\/p><\/li>/);
+  assert.match(html, /<h2 id="secao">Seção<\/h2>/);
+  assert.match(html, /language-bash/);
+  assert.match(html, /# isto é comentário, não título/);
+  assert.doesNotMatch(html, /<h1 id="isto/, "comentário de shell não vira título");
+  assert.match(html, /<blockquote>\n<p>citação com/);
+  assert.deepEqual(
+    titulos.map((titulo) => [titulo.nivel, titulo.id]),
+    [
+      [1, "titulo-do-guia"],
+      [2, "secao"],
+    ],
+  );
+});
+
+test("id de título é estável, sem acento e sem colisão", () => {
+  const usados = new Set();
+  assert.equal(idDeTitulo("5.1 Prepare o PC", usados), "5-1-prepare-o-pc");
+  assert.equal(idDeTitulo("Onde ler mais", usados), "onde-ler-mais");
+  // Dois títulos iguais recebem âncoras diferentes — senão o segundo link do
+  // sumário leva ao primeiro.
+  assert.equal(idDeTitulo("Onde ler mais", usados), "onde-ler-mais-2");
+  assert.equal(idDeTitulo("¶", usados), "secao");
+});
+
+test("link com esquema perigoso não vira link", () => {
+  // O texto vem de um arquivo do repositório, mas um `javascript:` num href é
+  // execução de script com outro nome — e o guia é publicado.
+  const html = inlineMarkdown("[clique](javascript:alert(1))");
+  assert.match(html, /href="#"/);
+  assert.doesNotMatch(html, /javascript:/);
+});
+
+test("link para .md no guia aponta para o GitHub, não para o arquivo cru", () => {
+  // Servido pelo Pages, um `.md` é texto cru (ou download). No GitHub ele é
+  // renderizado — que é o que o leitor espera ao clicar em "Junção".
+  assert.equal(
+    resolverLink("juncao.md"),
+    "https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/juncao.md",
+  );
+  assert.equal(
+    resolverLink("./site.md#publicar"),
+    "https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/site.md#publicar",
+  );
+  assert.equal(resolverLink("https://exemplo.test/x.md"), "https://exemplo.test/x.md");
+  assert.equal(resolverLink("../index.html"), "../index.html");
+});
+
+test("o guia publicado está em dia com o Markdown", () => {
+  // A guarda contra divergência: o HTML é derivado, e derivado que ninguém
+  // regera envelhece calado. Falhar aqui é mais barato que o usuário ler a
+  // versão errada no site.
+  const commitado = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  const { html, titulos } = gerarGuia();
+  assert.equal(
+    commitado,
+    html,
+    "docs/guia-uso.html está diferente do Markdown; rode: node scripts/build-help.mjs",
+  );
+  assert.ok(titulos.length >= 10, "o guia tem as seções numeradas");
+});
+
+test("a página do guia abre sozinha: sem script, sem subrecurso externo", () => {
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  assert.match(html, /<html lang="pt-BR"/);
+  assert.equal((html.match(/<script/g) || []).length, 0, "o guia não precisa de JavaScript");
+  assert.doesNotMatch(html, /<link rel="stylesheet"/, "o CSS entra inline");
+  for (const achado of html.matchAll(/<(?:img|link|iframe)[^>]*(?:src|href)="([^"]*)"/g)) {
+    assert.ok(achado[1].startsWith("data:"), `subrecurso externo: ${achado[1].slice(0, 60)}`);
+  }
+  // Todo `#ancora` do sumário precisa existir, senão o link "rola" para lugar
+  // nenhum — a mesma regra que o site já testa.
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const quebradas = [...new Set([...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]))].filter(
+    (ancora) => !ids.has(ancora),
+  );
+  assert.deepEqual(quebradas, []);
+});
+
+test("o guia cobre o caminho inteiro: gravar, usar e instalar", () => {
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  for (const termo of [
+    "Gravar a imagem no cartão SD",
+    "Primeiro boot e launcher",
+    "/opt/giochi/apps",
+    "/user/apps",
+    "/user/games",
+    "instalar-do-cartao",
+    "giochi-painel",
+    "--aceitar-sideload",
+    "Problemas comuns",
+  ]) {
+    assert.ok(html.includes(termo), `o guia não fala de "${termo}"`);
+  }
+});
+
+test("o site aponta para o guia, e o link é relativo", () => {
+  // Relativo é o que faz funcionar na raiz do Pages, numa subpasta e aberto do
+  // disco — a mesma razão dos links de download.
+  const template = readFileSync(path.join(ROOT, "site", "template.html"), "utf8");
+  const links = [...template.matchAll(/href="([^"]*guia-uso[^"]*)"/g)].map((m) => m[1]);
+  assert.ok(links.length >= 2, `esperava o guia no menu e no card; achei ${links.length}`);
+  for (const link of links) assert.equal(link, "docs/guia-uso.html");
+
+  // E o arquivo que o link aponta existe no repositório.
+  assert.equal(isFile(path.join(ROOT, "docs", "guia-uso.html")), true);
+});
+
+test("a classe da tabela do guia não colide com o CSS do site", () => {
+  // Defeito medido a 500 px de largura: o guia usava `class="tabela"`, que o
+  // `style.css` já define para a tabela de aparelhos — `min-width:640px` e
+  // células `nowrap`. Cada tabela do guia virava uma faixa de ~1.400 px e a
+  // página inteira ganhava rolagem horizontal no celular.
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  const estiloDoSite = readFileSync(path.join(ROOT, "site", "assets", "style.css"), "utf8");
+
+  const classes = new Set(
+    [...html.matchAll(/<div class="([^"]+)"><table>/g)].map((achado) => achado[1]),
+  );
+  assert.ok(classes.size > 0, "nenhuma tabela no guia");
+  for (const classe of classes) {
+    assert.doesNotMatch(
+      estiloDoSite,
+      new RegExp(`\\.${classe}[\\s,{:]`),
+      `"${classe}" já é estilizada pelo site; use um nome próprio para a tabela do guia`,
+    );
+  }
 });
 
 // ── layout dos artefatos ────────────────────────────────────

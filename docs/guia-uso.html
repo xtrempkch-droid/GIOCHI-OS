@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia de uso — sistema, loja, apps e jogos · Giochi OS</title>
+<meta name="description" content="Como gravar a imagem no cartão, usar o launcher no aparelho e instalar apps e jogos pela loja, que roda no PC.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231f6feb%22%2F%3E%3Ccircle%20cx%3D%2212.4%22%20cy%3D%2216%22%20r%3D%224.5%22%20fill%3D%22none%22%20stroke%3D%22%2304121d%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M19.6%2011.7l5.6%208.6M25.2%2011.7l-5.6%208.6%22%20stroke%3D%22%2304121d%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<style>
+/* Giochi OS — site de download.
+   Paleta igual à do launcher e do sistema, para a marca ser a mesma em todo lugar. */
+
+:root{
+  --bg:#070a12;
+  --panel:#0f1621;
+  --panel2:#1a2436;
+  --line:rgba(120,160,200,0.14);
+  --line2:rgba(120,160,200,0.32);
+  --accent:#66c0f4;
+  --ok:#10b981;
+  --warn:#f59e0b;
+  --text:#f1f5f9;
+  --dim:#94a3b8;
+  --faint:rgba(148,163,184,0.55);
+  /* A pilha cobre os dez idiomas publicados: latino, cirílico, árabe, urdu,
+     devanágari, bengali e CJK. Sem os Noto explícitos, um sistema sem fonte
+     chinesa cai no fallback errado e mostra caixas. */
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Arabic',
+    'Noto Sans Devanagari','Noto Sans Bengali','PingFang SC','Hiragino Sans GB',
+    'Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;
+  --radius:14px;
+  --wrap:1080px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(102,192,244,0.12) 0%, transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,.mono{font-family:var(--mono)}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+
+/* ── topo ─────────────────────────────── */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:rgba(7,10,18,0.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top .wrap{
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  color:var(--text);font-weight:700;letter-spacing:0.3px;
+}
+.brand:hover{text-decoration:none}
+.mark{
+  width:28px;height:28px;border-radius:7px;object-fit:cover;
+  border:1px solid var(--line2);
+  box-shadow:0 0 18px -6px var(--accent);
+  animation:marca-pulsa 4.5s ease-in-out infinite;
+}
+/* ── menu com submenus ────────────────── */
+/*
+  `<details>` em vez de hover: hover não existe em tela de toque, e um menu que
+  depende de JS não abre quando o JS falha. A lista fica fechada por padrão e
+  cada submenu abre com clique ou teclado.
+*/
+.menu > ul{display:flex;align-items:center;gap:6px;list-style:none}
+.menu > ul > li > .submenu{position:relative}
+.menu summary{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:9px;
+  font-size:14px;color:var(--dim);cursor:pointer;
+  list-style:none;user-select:none;
+}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{
+  content:"";flex:none;width:5px;height:5px;
+  border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg) translateY(-1px);opacity:0.7;
+}
+/* Em RTL a seta tem de apontar para o outro lado, senão ela "abre" para fora. */
+[dir="rtl"] .menu summary::after{transform:rotate(-135deg) translateY(-1px)}
+.menu summary:hover,.menu summary:focus-visible{color:var(--text);background:rgba(120,160,200,0.08)}
+.menu [open] > summary{color:var(--text);background:rgba(120,160,200,0.1)}
+.menu ul ul{
+  list-style:none;position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:30;
+  min-width:250px;padding:8px;
+  background:var(--panel);border:1px solid var(--line2);
+  border-radius:12px;
+  box-shadow:0 18px 40px -18px #000;
+}
+.menu ul ul a{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 11px;border-radius:8px;font-size:13px;color:var(--dim);
+}
+.menu ul ul a:hover,.menu ul ul a:focus-visible{
+  background:rgba(102,192,244,0.12);color:var(--text);text-decoration:none;
+}
+.menu ul ul a span{font-size:11px;color:var(--faint);font-family:var(--mono)}
+
+/* ── hero ─────────────────────────────── */
+.hero{padding:88px 0 64px}
+.eyebrow{
+  font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:14px;
+}
+.hero h1{
+  font-size:clamp(30px,5vw,52px);
+  line-height:1.1;letter-spacing:-1px;margin-bottom:18px;
+  max-width:16ch;
+}
+.lede{
+  font-size:17px;color:var(--dim);max-width:62ch;margin-bottom:28px;
+}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 20px;border-radius:10px;
+  font-size:14px;font-weight:700;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--text);
+  cursor:pointer;transition:transform .15s,border-color .15s;
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px);border-color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#04121d}
+.btn-primary:hover{background:#8ed0f8;border-color:#8ed0f8}
+.btn-ghost{background:transparent;color:var(--dim)}
+.btn-off{
+  background:transparent;border-style:dashed;color:var(--faint);
+  cursor:not-allowed;font-weight:600;
+}
+
+/* ── seções ───────────────────────────── */
+.section{padding:64px 0;border-top:1px solid var(--line)}
+.section-alt{background:rgba(15,22,33,0.5)}
+.h2{
+  font-size:clamp(22px,3vw,30px);letter-spacing:-0.5px;margin-bottom:10px;
+}
+.section > .wrap > .muted{margin-bottom:32px;max-width:62ch}
+
+.muted{color:var(--dim)}
+.small{font-size:13px}
+
+/* ── cards de download ────────────────── */
+.grid{
+  display:grid;gap:18px;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  margin-top:28px;
+}
+
+.card{
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;display:flex;flex-direction:column;gap:16px;
+}
+.card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card h2{font-size:19px;line-height:1.2}
+.card header p{font-size:12px;margin-top:2px}
+.badge{
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:99px;
+  background:rgba(102,192,244,0.14);color:var(--accent);
+  border:1px solid rgba(102,192,244,0.3);white-space:nowrap;
+}
+
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.specs div{min-width:0}
+.specs dt{
+  font-size:10px;text-transform:uppercase;letter-spacing:0.8px;
+  color:var(--faint);margin-bottom:2px;
+}
+.specs dd{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+details{font-size:13px}
+details summary{cursor:pointer;color:var(--dim);padding:4px 0}
+details summary:hover{color:var(--text)}
+.apps{list-style:none;margin-top:8px;display:grid;gap:4px}
+.apps li{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:12px;padding:5px 8px;border-radius:6px;
+  background:rgba(0,0,0,0.25);
+}
+.apps em{color:var(--faint);font-style:normal;font-family:var(--mono)}
+
+.card footer{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+  font-size:11px;flex-wrap:wrap;
+}
+.card footer .btn{font-size:12px;min-height:36px;padding:0 14px}
+.card footer .mono{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--faint);flex:1 1 100%;
+}
+
+/* alvo virtual (QEMU): o card ganha um bloco de comando próprio */
+.card-vm{border-color:rgba(102,192,244,0.3)}
+.card-vm .badge{
+  background:rgba(139,92,246,0.16);color:#c4b5fd;
+  border-color:rgba(139,92,246,0.35);
+}
+details.run{display:block}
+details.run > summary{color:var(--accent);font-weight:600}
+details.run pre{margin-top:8px;font-size:11px}
+details.run p{margin-top:8px;font-size:12px}
+details.run p code{
+  background:rgba(0,0,0,0.4);padding:2px 5px;border-radius:4px;
+  font-size:11px;color:var(--accent);
+}
+
+/* ── passos ───────────────────────────── */
+.steps{
+  display:grid;gap:18px;margin-top:28px;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+}
+.step{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;
+}
+.step .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(102,192,244,0.16);color:var(--accent);
+  font-size:12px;font-weight:800;margin-bottom:10px;
+}
+.step h3{font-size:15px;margin-bottom:10px}
+.step p{margin-top:10px;font-size:12px}
+pre{
+  background:rgba(0,0,0,0.45);border:1px solid var(--line);
+  border-radius:8px;padding:11px 13px;overflow-x:auto;
+  font-size:12px;line-height:1.7;
+}
+pre code{color:var(--accent)}
+.step p code{
+  background:rgba(0,0,0,0.4);padding:2px 5px;border-radius:4px;
+  font-size:11px;color:var(--accent);
+}
+.step p strong{color:var(--warn)}
+
+/* ── colunas / nota ───────────────────── */
+.cols{
+  display:grid;gap:22px;margin-top:26px;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+}
+.cols h3{font-size:15px;margin-bottom:6px;color:var(--text)}
+.cols p{font-size:13px}
+
+.note{
+  margin-top:32px;padding:20px 22px;
+  border-inline-start:3px solid var(--accent);
+  background:rgba(102,192,244,0.06);
+  border-start-start-radius:0;border-end-start-radius:0;
+  border-start-end-radius:var(--radius);border-end-end-radius:var(--radius);
+}
+.note h3{font-size:15px;margin-bottom:8px}
+.note p{font-size:13px}
+.note code{
+  background:rgba(0,0,0,0.4);padding:2px 5px;border-radius:4px;
+  font-size:12px;color:var(--accent);
+}
+
+/* ── rodapé ───────────────────────────── */
+.foot{
+  border-top:1px solid var(--line);padding:32px 0 48px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.foot .wrap{display:flex;flex-direction:column;gap:6px}
+
+@media (max-width:640px){
+  .hero{padding:56px 0 40px}
+  .section{padding:48px 0}
+  .specs{grid-template-columns:1fr}
+  .top nav{gap:14px;font-size:13px}
+}
+
+/* ── logo ──────────────────────────────────────────────────
+   A ilustração de origem é estática. O movimento vem de CSS:
+   brilho pulsando, flutuação curta e uma varredura de luz
+   atravessando o quadro — o mesmo gesto do rastro na arte.
+   Nada de GIF: pesaria mais que a página inteira.            */
+
+.hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:48px;align-items:center;
+}
+
+.hero-text{min-width:0}          /* senão o grid estoura com texto longo */
+
+.hero-logo{position:relative;min-width:0}
+
+.logo-stage{
+  position:relative;
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid var(--line2);
+  isolation:isolate;
+  animation:
+    logo-flutua 7s ease-in-out infinite,
+    logo-brilho 5.5s ease-in-out infinite;
+}
+
+.logo-stage img{
+  display:block;width:100%;height:auto;
+}
+
+/* varredura de luz — a animação que mais "vende" o movimento */
+.logo-stage::after{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(105deg,
+    transparent 35%,
+    rgba(160,220,255,.18) 47%,
+    rgba(255,255,255,.34) 50%,
+    rgba(160,220,255,.18) 53%,
+    transparent 65%);
+  transform:translateX(-120%);
+  animation:logo-varre 5.5s cubic-bezier(.4,0,.2,1) infinite;
+  pointer-events:none;
+}
+
+@keyframes logo-flutua{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+
+@keyframes logo-brilho{
+  0%,100%{box-shadow:0 18px 60px -28px rgba(102,192,244,.55)}
+  50%{box-shadow:0 24px 80px -24px rgba(139,92,246,.65)}
+}
+
+@keyframes logo-varre{
+  0%{transform:translateX(-120%)}
+  55%,100%{transform:translateX(120%)}
+}
+
+@keyframes marca-pulsa{
+  0%,100%{box-shadow:0 0 18px -6px var(--accent)}
+  50%{box-shadow:0 0 22px -2px var(--accent)}
+}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero-logo{order:-1}           /* no celular o logo vem antes do texto */
+}
+
+/* Quem pediu menos movimento recebe a página parada — e legível. */
+@media (prefers-reduced-motion:reduce){
+  .logo-stage,.logo-stage::after,.mark{animation:none}
+  .logo-stage::after{display:none}
+}
+
+/* Aviso de descompressão no card de cartão.
+   O botão baixa .img.xz; gravar direto produz cartão que não inicializa. */
+.hint{margin-top:4px}
+.card pre.hint{font-size:11px;margin-top:6px}
+.card .hint strong{color:var(--warn)}
+.card .hint code{color:var(--accent)}
+
+/* ── tabela de aparelhos ──────────────── */
+.table-wrap{
+  margin-top:26px;overflow-x:auto;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);
+}
+.tabela{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+.tabela th,.tabela td{
+  padding:12px 16px;text-align:start;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.tabela thead th{
+  font-size:11px;letter-spacing:0.9px;text-transform:uppercase;
+  color:var(--faint);font-weight:700;
+  background:rgba(0,0,0,0.25);
+}
+.tabela tbody tr:last-child td{border-bottom:none}
+.tabela tbody tr:hover{background:rgba(120,160,200,0.05)}
+.tabela a{font-weight:600}
+.tabela td.mono{font-family:var(--mono);color:var(--dim)}
+
+/* ── listas de links ──────────────────── */
+.links{list-style:none;display:grid;gap:6px;margin-top:6px}
+.links a{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-family:var(--mono);
+  overflow-wrap:anywhere;
+}
+.links a::before{
+  content:"";flex:none;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);opacity:0.7;
+}
+.lista-repos{margin-top:22px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));display:grid}
+.lista-repos a{font-family:var(--font);font-size:14px}
+
+/* ── âncora de aparelho no card ───────── */
+.card{scroll-margin-top:80px}
+.section{scroll-margin-top:60px}
+
+/* Continuação do card de dispositivo, para o bloco de download por aparelho. */
+.card .sha{
+  font-size:11px;font-family:var(--mono);color:var(--faint);
+  overflow-wrap:anywhere;line-height:1.5;
+}
+.card .downlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card .downlinks .btn{font-size:12px;min-height:36px;padding:0 14px}
+
+/* No celular o menu vira uma faixa rolável: submenu absoluto não cabe. */
+@media (max-width:820px){
+  .top .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap;gap:8px}
+  .menu{width:100%;overflow-x:auto}
+  .menu > ul{gap:2px}
+  .menu summary{padding:6px 9px;font-size:13px}
+  .menu ul ul{
+    position:fixed;inset-inline:12px;top:110px;min-width:0;
+  }
+}
+
+/* ── seletor de idioma ────────────────── */
+.idioma summary{gap:8px}
+.idioma-atual{
+  font-weight:700;color:var(--accent);
+  max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.lista-idiomas{min-width:230px;max-height:min(60vh,420px);overflow-y:auto}
+.lista-idiomas button{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  width:100%;padding:9px 11px;border:0;border-radius:8px;
+  background:transparent;color:var(--dim);cursor:pointer;
+  font:inherit;font-size:13px;text-align:start;
+}
+.lista-idiomas button:hover,.lista-idiomas button:focus-visible{
+  background:rgba(102,192,244,0.12);color:var(--text);outline:none;
+}
+.lista-idiomas button[aria-current="true"]{
+  background:rgba(102,192,244,0.16);color:var(--text);font-weight:700;
+}
+.lista-idiomas button span{font-size:14px}
+.lista-idiomas button small{font-size:11px;color:var(--faint);font-weight:400}
+.lista-idiomas button[aria-current="true"] small{color:var(--accent)}
+
+/* Aviso para quem chega sem JavaScript. */
+.noscript{
+  max-width:var(--wrap);margin:14px auto 0;padding:10px 16px;
+  border:1px solid rgba(245,158,11,0.4);border-radius:10px;
+  background:rgba(245,158,11,0.1);color:var(--warn);
+  font-size:13px;
+}
+
+/* Código e caminhos continuam LTR mesmo em árabe e urdu: inverter um comando
+   de shell o torna impossível de copiar. */
+[dir="rtl"] pre,[dir="rtl"] code,[dir="rtl"] .mono{direction:ltr;text-align:start}
+[dir="rtl"] .specs dd,[dir="rtl"] .sha{text-align:start}
+[dir="rtl"] .links a{flex-direction:row-reverse}
+
+/* Números e nomes de arquivo em tabela continuam legíveis em RTL. */
+[dir="rtl"] .tabela td.mono{direction:ltr;text-align:start}
+
+/* ── observações do aparelho ──────────── */
+/*
+  Aviso, não detalhe: fica fora do `<details>` e antes dos botões. É onde o
+  visitante descobre que a imagem foi testada com outro painel — esconder isso
+  atrás de um clique seria o mesmo que não avisar.
+*/
+.notas{
+  border:1px solid rgba(245,158,11,0.35);
+  border-inline-start:3px solid var(--warn);
+  background:rgba(245,158,11,0.07);
+  border-radius:10px;padding:12px 14px;
+}
+.notas h3{
+  font-size:11px;font-weight:800;letter-spacing:0.9px;text-transform:uppercase;
+  color:var(--warn);margin-bottom:8px;
+}
+.notas ul{list-style:none;display:grid;gap:7px}
+.notas li{
+  font-size:12px;color:var(--dim);line-height:1.55;
+  padding-inline-start:14px;position:relative;
+}
+.notas li::before{
+  content:"";position:absolute;inset-inline-start:0;top:0.55em;
+  width:5px;height:5px;border-radius:50%;background:var(--warn);opacity:0.8;
+}
+.notas code{
+  background:rgba(0,0,0,0.4);padding:1px 5px;border-radius:4px;
+  font-size:11px;color:var(--accent);direction:ltr;unicode-bidi:embed;
+}
+.marca-nota{color:var(--warn);font-size:15px;line-height:1}
+
+/* ── doação ───────────────────────────── */
+/*
+  Fica no fim, depois de licenças: quem chegou até aqui já sabe se o sistema
+  serve. O tom é de convite, não de pedágio — sem banner, sem contador, sem
+  animação pedindo atenção.
+*/
+.section-doar{
+  border-top:1px solid var(--line2);
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 100%, rgba(102,192,244,0.10) 0%, transparent 70%),
+    rgba(15,22,33,0.5);
+}
+.doar-grid{
+  display:grid;gap:18px;margin-top:28px;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  /* Largura para três cartões numa linha em tela grande (3×280 + 2×18 de
+     espaçamento); abaixo disso o `auto-fit` quebra em duas e depois uma. */
+  max-width:1000px;
+}
+.doar-card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.doar-card h3{font-size:15px}
+.doar-card .btn{align-self:flex-start;margin-top:4px}
+
+.chave-pix{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:4px;
+  background:rgba(0,0,0,0.45);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;
+}
+.chave-pix code{
+  flex:1 1 220px;min-width:0;
+  font-size:12px;color:var(--accent);
+  overflow-wrap:anywhere;line-height:1.5;
+  user-select:all;
+}
+.btn-copiar{
+  min-height:34px;padding:0 12px;font-size:12px;font-weight:700;
+  background:rgba(102,192,244,0.14);border-color:rgba(102,192,244,0.35);
+  color:var(--accent);
+}
+.btn-copiar:hover{background:rgba(102,192,244,0.22);border-color:var(--accent)}
+#copiar-estado{min-height:1.2em;color:var(--ok);margin:0}
+.section-doar > .wrap > .muted.small{max-width:70ch;margin-top:20px;opacity:0.85}
+
+/* A chave é uma string, não uma frase: nunca espelha em RTL. */
+[dir="rtl"] .chave-pix{direction:ltr}
+[dir="rtl"] .chave-pix code{text-align:start}
+
+/* Guia de uso — o que a página do site não precisa e o texto longo sim.
+   Entra DEPOIS de style.css, inline no arquivo gerado: um `<link>` a mais seria
+   uma segunda dependência para a página que existe justamente para ser lida. */
+
+.pular{
+  position:absolute;left:-9999px;top:0;
+  background:var(--panel);color:var(--text);padding:10px 14px;z-index:30;
+  border:1px solid var(--line2);border-radius:0 0 var(--radius) 0;
+}
+.pular:focus{left:0}
+
+.top .voltar{
+  min-height:34px;padding:0 12px;font-size:13px;
+  display:inline-flex;align-items:center;
+}
+
+/* ── o texto ───────────────────────────── */
+.ajuda{padding:44px 0 72px}
+.ajuda .wrap{max-width:900px}
+
+.ajuda h1{
+  font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-0.8px;
+  margin-bottom:20px;
+}
+.ajuda h2{
+  font-size:clamp(20px,2.6vw,26px);letter-spacing:-0.4px;
+  margin:52px 0 14px;padding-top:26px;border-top:1px solid var(--line);
+  scroll-margin-top:80px;
+}
+/* Filho direto do `.wrap`: o `h2` do sumário também é `h2`, e ele não é uma
+   seção do texto — sem o escopo, a regra de "primeira seção" empurraria o
+   título do sumário para baixo dentro do próprio cartão. */
+.ajuda .wrap > h2:first-of-type{border-top:0;padding-top:0;margin-top:34px}
+.ajuda h3{
+  font-size:17px;margin:30px 0 10px;color:var(--text);scroll-margin-top:80px;
+}
+.ajuda h1,.ajuda h2,.ajuda h3{text-wrap:balance}
+
+.ajuda p{margin:0 0 14px;max-width:78ch}
+.ajuda p:last-child{margin-bottom:0}
+
+.ajuda ul,.ajuda ol{margin:0 0 16px;padding-inline-start:22px}
+.ajuda li{margin-bottom:8px;max-width:76ch}
+.ajuda li > p{margin:0 0 8px}
+.ajuda li > ul,.ajuda li > ol{margin:8px 0 0}
+.ajuda li::marker{color:var(--faint)}
+.ajuda ol > li::marker{color:var(--accent);font-family:var(--mono);font-size:13px}
+
+.ajuda a{text-decoration:underline;text-decoration-color:rgba(102,192,244,0.4)}
+.ajuda a:hover{text-decoration-color:var(--accent)}
+
+/* `code` inline: sem isto o caminho no meio da frase fica do mesmo peso do
+   texto e some — e é o caminho que a pessoa precisa copiar. */
+.ajuda code{
+  background:rgba(0,0,0,0.45);border:1px solid var(--line);
+  padding:1px 5px;border-radius:5px;
+  font-size:0.88em;color:var(--accent);
+  overflow-wrap:anywhere;
+}
+.ajuda pre{
+  margin:0 0 18px;font-size:12.5px;line-height:1.65;
+  /* `pre` rola na horizontal: quebrar comando de shell o torna impossível de
+     copiar — é a mesma regra do `[dir="rtl"] pre` do site. */
+  overflow-x:auto;
+}
+.ajuda pre code{
+  background:none;border:0;padding:0;font-size:inherit;color:var(--accent);
+  overflow-wrap:normal;
+}
+
+.ajuda blockquote{
+  margin:0 0 18px;padding:14px 18px;
+  border-inline-start:3px solid var(--accent);
+  background:rgba(102,192,244,0.06);
+  border-radius:0 var(--radius) var(--radius) 0;
+  max-width:78ch;
+}
+.ajuda blockquote p{max-width:none;margin:0}
+.ajuda blockquote strong{color:var(--warn)}
+
+/* ── tabelas ───────────────────────────── */
+/*
+   `tabela-rolavel`, e não `tabela`: o `style.css` do site já usa `.tabela` para a
+   tabela de aparelhos, com `min-width:640px` e células `white-space:nowrap`. O
+   nome curto herdava as duas coisas e cada tabela do guia virava uma faixa de
+   1.400 px que estourava a página no celular. Medido a 500 px de largura.
+*/
+.tabela-rolavel{overflow-x:auto;margin:0 0 18px}
+.ajuda .tabela-rolavel table{
+  width:100%;border-collapse:collapse;font-size:13px;
+  min-width:420px;
+}
+.ajuda th,.ajuda td{
+  border:1px solid var(--line);padding:8px 11px;
+  text-align:start;vertical-align:top;
+}
+.ajuda thead th{
+  background:rgba(120,160,200,0.09);color:var(--text);
+  font-size:12px;letter-spacing:0.3px;text-transform:uppercase;
+}
+.ajuda tbody tr:nth-child(even){background:rgba(15,22,33,0.55)}
+/* Célula quebra o caminho longo em vez de alargar a tabela: no celular, uma
+   tabela de 1.400 px é rolagem horizontal para ler três colunas. */
+.ajuda td code{white-space:normal;overflow-wrap:anywhere}
+.ajuda .t-r{text-align:end}
+.ajuda .t-c{text-align:center}
+
+/* ── sumário ───────────────────────────── */
+/*
+   Sem marcadores: os títulos JÁ começam com o número da seção ("5. A loja",
+   "5.1 Prepare o PC"). O marcador automático do `<ol>` punha um "1., 2., 3."
+   em cima disso e o sumário lia "6. 5. A loja" com "1. 5.1 …" logo abaixo —
+   duas numerações discordando no mesmo lugar. A numeração é do texto; o
+   sumário só recua o nível.
+*/
+.sumario{
+  margin:28px 0 8px;padding:20px 22px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);
+}
+.sumario h2{
+  margin:0 0 14px;padding:0;border:0;
+  font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);
+}
+.sumario ol{
+  list-style:none;margin:0;padding:0;
+  display:grid;gap:5px 26px;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+}
+.sumario li{margin:0;max-width:none;font-size:14px;line-height:1.45}
+.sumario ol ol{
+  grid-template-columns:1fr;gap:4px;
+  margin:6px 0 2px;padding-inline-start:14px;
+  border-inline-start:2px solid var(--line);
+}
+.sumario ol ol li{font-size:13px;color:var(--dim)}
+.sumario a{text-decoration:none}
+.sumario a:hover{text-decoration:underline}
+
+.foot .wrap{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+
+@media (max-width:640px){
+  .ajuda{padding:28px 0 56px}
+  .ajuda h2{margin-top:40px;padding-top:20px}
+  /* Só a tabela que é filha direta da coluna ganha a sangria até a borda; a
+     que está dentro de um item de lista mantém o recuo do item. */
+  .ajuda .wrap > .tabela-rolavel{margin-inline:-24px;padding-inline:24px}
+  .sumario ol{grid-template-columns:1fr}
+}
+
+@media print{
+  .top,.foot,.sumario,.pular{display:none}
+  body{background:#fff;color:#000}
+  .ajuda a{color:#000}
+  .ajuda code,.ajuda pre{background:#f4f4f4;color:#000;border-color:#ccc}
+  .ajuda h2{break-after:avoid}
+  .ajuda pre,.tabela-rolavel{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!--
+  Página gerada por `node scripts/build-help.mjs` a partir de
+  `docs/guia-uso.md`. Não edite este arquivo: a edição some na próxima
+  geração, e um teste compara o que está aqui com o que o Markdown produz.
+-->
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="giochi-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8ed0f8"/><stop offset="1" stop-color="#1f6feb"/>
+        </linearGradient></defs>
+        <rect width="32" height="32" rx="8" fill="url(#giochi-mark)"/>
+        <circle cx="12.4" cy="16" r="4.5" fill="none" stroke="#04121d" stroke-width="2.2"/>
+        <path d="M19.6 11.7l5.6 8.6M25.2 11.7l-5.6 8.6" stroke="#04121d" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span>Giochi OS</span>
+    </a>
+    <nav class="menu" aria-label="Guia de uso">
+      <ul>
+        <li><a class="btn btn-ghost voltar" href="../index.html">← Baixar a imagem</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" class="ajuda">
+  <div class="wrap">
+<h1 id="guia-de-uso-sistema-loja-apps-e-jogos">Guia de uso — sistema, loja, apps e jogos</h1>
+<p>Este é o guia de quem <strong>usa</strong> o Giochi, não o de quem compila. Ele cobre o caminho inteiro: gravar a imagem, ligar o aparelho, instalar apps e jogos e conferir se o que você instalou realmente aparece.</p>
+<blockquote>
+<p>Os programas de PC vivem no repositório <a href="https://github.com/xtrempkch-droid/GIOCHI-APP">Giochi app</a>. Desde 01/12/2026 eles estão em <code>app/pc/</code> (programas de PC) e os apps do aparelho em <code>app/device/</code>. Os comandos abaixo já usam os caminhos novos.</p>
+</blockquote>
+<nav class="sumario" aria-labelledby="sumario-titulo">
+      <h2 id="sumario-titulo">Nesta página</h2>
+      <ol>
+        <li><a href="#inicio-rapido">Início rápido</a></li>
+        <li><a href="#1-o-que-vem-na-imagem-e-o-que-nao-vem">1. O que vem na imagem — e o que não vem</a></li>
+        <li><a href="#2-gravar-a-imagem-no-cartao-sd">2. Gravar a imagem no cartão SD</a></li>
+        <li><a href="#3-primeiro-boot-e-launcher">3. Primeiro boot e launcher</a></li>
+        <li><a href="#4-onde-cada-coisa-fica-no-aparelho">4. Onde cada coisa fica no aparelho</a></li>
+        <li><a href="#5-a-loja-quatro-programas-todos-no-pc">5. A loja: quatro programas, todos no PC</a>
+          <ol>
+          <li><a href="#5-1-prepare-o-pc">5.1 Prepare o PC</a></li>
+          <li><a href="#5-2-caminho-recomendado-pelo-painel">5.2 Caminho recomendado — pelo painel</a></li>
+          <li><a href="#5-3-pelo-cartao-sem-o-painel">5.3 Pelo cartão, sem o painel</a></li>
+          <li><a href="#5-4-conferir-espaco-antes-de-copiar">5.4 Conferir espaço antes de copiar</a></li>
+          <li><a href="#5-5-empacotar-um-app-ou-jogo-seu">5.5 Empacotar um app ou jogo seu</a></li>
+          <li><a href="#5-6-portmaster-sideload">5.6 PortMaster (sideload)</a></li>
+          <li><a href="#5-7-itch-io">5.7 itch.io</a></li>
+          </ol>
+        </li>
+        <li><a href="#6-conferir-o-que-esta-instalado">6. Conferir o que está instalado</a>
+          <ol>
+          <li><a href="#6-1-remover-um-app-ou-jogo">6.1 Remover um app ou jogo</a></li>
+          <li><a href="#6-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">6.2 Atualizar o sistema (e o que a gravação apaga)</a></li>
+          </ol>
+        </li>
+        <li><a href="#7-problemas-comuns">7. Problemas comuns</a></li>
+        <li><a href="#8-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">8. O que ainda não existe (e por isso não está prometido aqui)</a></li>
+        <li><a href="#9-maquina-virtual-qemu">9. Máquina virtual (QEMU)</a></li>
+        <li><a href="#10-onde-ler-mais">10. Onde ler mais</a></li>
+      </ol>
+    </nav>
+<h2 id="inicio-rapido">Início rápido</h2>
+<ol>
+<li><p><strong>Grave a imagem</strong> do seu aparelho no cartão SD (§2).</p></li>
+<li><p><strong>Ligue e navegue</strong> com o direcional + <strong>A</strong>; o idioma é escolhido na primeira abertura (§3).</p></li>
+<li><p><strong>Instale apps e jogos pelo PC</strong>: abra o painel, ligue o aparelho no cabo USB e use <strong>Enviar</strong> no modo <code>ssh</code> (§5.2). A loja não roda no aparelho.</p></li>
+</ol>
+<h2 id="1-o-que-vem-na-imagem-e-o-que-nao-vem">1. O que vem na imagem — e o que não vem</h2>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Peça</th><th>Vem na imagem?</th><th>Onde</th></tr></thead>
+<tbody>
+<tr><td>Linux, kernel, boot e drivers</td><td><strong>sim</strong></td><td>—</td></tr>
+<tr><td>Launcher (a interface do aparelho)</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/launcher</code></td></tr>
+<tr><td>Apps de imagem (ex.: <code>musica</code>)</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/&lt;id&gt;</code></td></tr>
+<tr><td>Jogos embutidos no build</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/&lt;id&gt;</code> — é onde a junção escreve; o launcher também lê <code>/opt/giochi/games/&lt;id&gt;</code></td></tr>
+<tr><td>Painel, store, forge e loja (GUI)</td><td><strong>não</strong></td><td>rodam no <strong>PC</strong></td></tr>
+<tr><td>Pacote do PortMaster</td><td><strong>não</strong></td><td>sideload, instalado em <code>/user</code></td></tr>
+</tbody>
+</table></div>
+<p>A loja <strong>não roda no aparelho</strong>. O console é aarch64 e sem servidor de loja; o PC é onde você compra, organiza e envia. O que a imagem entrega é o sistema e o launcher; apps e jogos que não vieram no build chegam depois, pela loja ou pelo cartão.</p>
+<h2 id="2-gravar-a-imagem-no-cartao-sd">2. Gravar a imagem no cartão SD</h2>
+<p>Baixe o arquivo do <strong>seu</strong> aparelho na página de download. O nome segue <code>giochi-&lt;aparelho&gt;-&lt;versão&gt;.img.xz</code>.</p>
+<pre><code class="language-bash"># 1. confira o checksum do aparelho (o arquivo &lt;aparelho&gt;-SHA256SUMS)
+sha256sum -c powkiddy-x55-SHA256SUMS
+
+# 2. descomprima — o dd grava bytes crus, não o .xz
+xz -dk giochi-powkiddy-x55-0.1.5.1.img.xz
+
+# 3. grave (troque /dev/sdX pelo cartão CERTO)
+sudo dd if=giochi-powkiddy-x55-0.1.5.1.img of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
+<blockquote>
+<p><strong>O cartão será apagado por completo.</strong> Confira o nome do dispositivo duas vezes (<code>lsblk</code> mostra o tamanho e o ponto de montagem). Gravar no disco do PC é o erro que não tem desfazer.</p>
+</blockquote>
+<p>O <code>README.txt</code> que acompanha a release repete estes passos com os nomes da sua versão e diz quais apps vieram embutidos.</p>
+<h2 id="3-primeiro-boot-e-launcher">3. Primeiro boot e launcher</h2>
+<p>Coloque o cartão, ligue e espere. Na primeira abertura o launcher pede o idioma (dez disponíveis) e usa inglês como padrão; depois disso, <strong>Config › Aparência</strong> troca idioma e tema.</p>
+<p>O launcher <strong>relê o disco a cada 2 segundos</strong>: instalar um app pela loja com ele aberto faz o cartão novo aparecer sozinho, sem reiniciar. O log diz o que mudou (<code>catálogo: entrou o app «x»</code>), o que responde &quot;ele viu o meu?&quot; — e não só &quot;quantos ele vê&quot;.</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Controle</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td>Direcional</td><td>move o foco</td></tr>
+<tr><td><strong>A</strong></td><td>confirma; na Home, inicia o jogo</td></tr>
+<tr><td><strong>B</strong></td><td>volta um nível</td></tr>
+<tr><td><strong>X</strong></td><td>detalhes / ficha do jogo</td></tr>
+<tr><td><strong>Y</strong></td><td>busca</td></tr>
+<tr><td><strong>L1 / R1</strong></td><td>troca de aba (Início, Jogos, Apps, Config)</td></tr>
+<tr><td><strong>L2 / R2</strong></td><td>troca de sub-aba</td></tr>
+<tr><td><strong>Start</strong></td><td>menu de energia</td></tr>
+<tr><td><strong>Start + B</strong> (segurados)</td><td>força a saída de um jogo travado</td></tr>
+<tr><td>Volume</td><td>sobe/desce no mixer</td></tr>
+<tr><td>Power (toque)</td><td>dorme / acorda</td></tr>
+</tbody>
+</table></div>
+<p>O app <strong>Música</strong> lê a pasta <code>/user/musica</code> do cartão. Se ela estiver vazia, ele mostra o caminho que procurou — é o mesmo aviso que aparece no launcher quando não há jogo instalado.</p>
+<h2 id="4-onde-cada-coisa-fica-no-aparelho">4. Onde cada coisa fica no aparelho</h2>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Caminho</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>/opt/giochi/apps/&lt;id&gt;</code></td><td>apps e jogos que vieram na imagem</td></tr>
+<tr><td><code>/opt/giochi/games/&lt;id&gt;</code></td><td>jogos que o build separou nessa raiz</td></tr>
+<tr><td><code>/user/apps/&lt;id&gt;</code></td><td>apps instalados pela loja</td></tr>
+<tr><td><code>/user/games/&lt;id&gt;</code></td><td>jogos instalados pela loja</td></tr>
+<tr><td><code>/user/musica</code></td><td>músicas do app Música</td></tr>
+<tr><td><code>/user/ports</code></td><td>ports instalados pelo PortMaster; a GUI deles também publica um cartão em <code>/user/apps/portmaster-&lt;nome&gt;</code></td></tr>
+</tbody>
+</table></div>
+<p>O launcher procura nas <strong>quatro</strong> raízes (<code>/opt/giochi/apps</code>, <code>/opt/giochi/games</code>, <code>/user/apps</code> e <code>/user/games</code>). O tipo (<code>app</code> ou <code>game</code>) decide a aba; quando o pacote declara o tipo errado para a raiz, o launcher avisa em vez de esconder.</p>
+<p><strong><code>/user</code> é uma partição separada</strong> (<code>GIOCHI_USER</code>), não o rootfs. Perguntar espaço com <code>df /</code> responde a pergunta errada — use <code>giochi-store espaco</code>, que mede o destino certo.</p>
+<h2 id="5-a-loja-quatro-programas-todos-no-pc">5. A loja: quatro programas, todos no PC</h2>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Nome</th><th>Tipo</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><strong>painel</strong> (<code>app/pc/painel</code>)</td><td>web local, no PC</td><td>interface: classifica, empacota e <strong>envia</strong> ao console</td></tr>
+<tr><td><strong>store</strong> (<code>app/pc/store</code>)</td><td>CLI, no PC</td><td>lista, confere espaço e <strong>copia</strong> pacotes para o cartão</td></tr>
+<tr><td><strong>forge</strong> (<code>app/pc/forge</code>)</td><td>CLI, no PC</td><td>classifica compatibilidade e empacota <code>.giochi</code></td></tr>
+<tr><td><strong>loja</strong> (<code>app/pc/loja</code>)</td><td>GUI, no PC</td><td>loja gráfica: catálogo, licença e entrega</td></tr>
+</tbody>
+</table></div>
+<p><code>store</code> e <code>loja</code> <strong>não são sinônimos</strong>: <code>store</code> é a CLI, <code>loja</code> é a janela. As duas leem o mesmo catálogo.</p>
+<h3 id="5-1-prepare-o-pc">5.1 Prepare o PC</h3>
+<p>Os três programas Python pedem <strong>Python 3.9 ou mais novo</strong>. O modo SSH do painel também usa o repositório e o <strong>Node 20+</strong> (é o <code>node scripts/verificar-pacote.mjs</code> que confere a assinatura antes de enviar).</p>
+<p>Do repositório clonado, os atalhos já funcionam sem instalar nada:</p>
+<pre><code class="language-bash">git clone https://github.com/xtrempkch-droid/GIOCHI-APP
+cd GIOCHI-APP
+
+app/pc/painel/bin/giochi-painel          # abre http://127.0.0.1:8710
+app/pc/store/bin/giochi-store --help
+app/pc/forge/bin/giochi-forge --help</code></pre>
+<p>Para usar fora do repositório, empacote num <code>.pyz</code> (um arquivo, Linux/macOS/ Windows):</p>
+<pre><code class="language-bash">node scripts/empacotar-pc.mjs            # gera dist/pc/*.pyz, *.sh e *.cmd
+python3 dist/pc/giochi-painel.pyz        # a versão empacotada</code></pre>
+<p>No Windows, use <code>giochi-*.cmd</code> ou <code>py -3 giochi-*.pyz</code>; o <code>.cmd</code> diz o que instalar se não houver Python.</p>
+<h3 id="5-2-caminho-recomendado-pelo-painel">5.2 Caminho recomendado — pelo painel</h3>
+<p>O painel é o caminho que mostra o que está acontecendo, e o único que <strong>instala sem passar pelo terminal</strong>:</p>
+<pre><code class="language-bash">app/pc/painel/bin/giochi-painel
+# abra http://127.0.0.1:8710</code></pre>
+<ol>
+<li><p><strong>Ligue o aparelho no cabo USB.</strong> O cabo cria uma interface de rede (<code>usb0</code>, aparelho em <code>10.55.0.2</code>), e o painel acha o console sozinho. Cartão no leitor também aparece; o painel diz <strong>qual</strong> dos dois respondeu.</p></li>
+<li><p>Ponha os pacotes numa pasta (por padrão <code>dist/pacotes</code>) e use <strong>Listar</strong>. A linha mostra a origem: <code>loja</code> quando há <code>.sig</code> de 64 bytes, <code>SIDELOAD</code> quando não há.</p></li>
+<li><p>Use <strong>Enviar</strong>. Há dois modos, e a diferença importa:</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Modo</th><th>O que acontece</th><th>Instala?</th></tr></thead>
+<tbody>
+<tr><td><code>ssh</code></td><td>verifica → envia → <strong>extrai</strong> → republica o catálogo</td><td><strong>sim</strong></td></tr>
+<tr><td><code>cartão</code></td><td>copia o <code>.giochi</code> para <code>&lt;cartão&gt;/games</code></td><td><strong>não</strong></td></tr>
+</tbody>
+</table></div>
+<p>No modo <code>ssh</code> o launcher vê o app/jogo na próxima abertura. No modo <code>cartão</code> o arquivo fica parado em <code>games/</code> até alguém extrair — ver §5.3.</p></li>
+<li><p>A coluna <strong>no console</strong> da tabela distingue <code>instalado</code>, <code>só arquivo</code> e <code>não conferido</code>. &quot;Só arquivo&quot; é o caso clássico de pacote copiado e não instalado.</p></li>
+</ol>
+<h3 id="5-3-pelo-cartao-sem-o-painel">5.3 Pelo cartão, sem o painel</h3>
+<p>O <code>store</code> copia, mas <strong>não instala</strong>:</p>
+<pre><code class="language-bash">app/pc/store/bin/giochi-store instalar --src dist/pacotes
+#   destino: /media/&lt;você&gt;/GIOCHI_USER/games</code></pre>
+<p>Copiar sozinho não basta: o launcher lê <strong>diretórios</strong> com <code>metadata.json</code>, e o <code>.giochi</code> é um arquivo. Quem extrai é o aparelho, num segundo passo — <strong>devolva o cartão ao aparelho</strong> e, com ele ligado e acessível por SSH:</p>
+<pre><code class="language-bash">bash scripts/aparelho.sh instalar-do-cartao
+#   o PC envia o instalador; o aparelho monta o cartão read-only,
+#   confere o SHA-256, extrai, checa o entrypoint e republica o catálogo</code></pre>
+<p>Ele procura <strong>todos</strong> os cartões (alguns aparelhos têm dois slots e eMMC) e ignora o cartão do sistema de propósito. Pacote corrompido é recusado com os dois hashes na tela; pacote bom vai para <code>/user/apps</code> ou <code>/user/games</code> conforme o tipo.</p>
+<h3 id="5-4-conferir-espaco-antes-de-copiar">5.4 Conferir espaço antes de copiar</h3>
+<pre><code class="language-bash">app/pc/store/bin/giochi-store espaco
+#   /media/&lt;você&gt;/GIOCHI_USER/games
+#     livre: 108.4 GiB
+#     usado: 7.1 GiB de 115.5 GiB (6%)
+#     (particao de dados em /user, nao o rootfs)</code></pre>
+<p><code>instalar</code> mede antes e recusa quando não cabe. Encher a partição no meio da cópia deixaria um <code>.giochi</code> truncado com o nome certo — pior que não copiar.</p>
+<h3 id="5-5-empacotar-um-app-ou-jogo-seu">5.5 Empacotar um app ou jogo seu</h3>
+<p>O <code>forge</code> classifica o app contra o perfil do aparelho e monta o pacote:</p>
+<pre><code class="language-bash">app/pc/forge/bin/giochi-forge check --device x55 --project caminho/do/app
+#   Compatível | Parcial | Incompatível, com o motivo
+
+app/pc/forge/bin/giochi-forge build --project caminho/do/app --out dist/pacotes
+#   gera &lt;slug&gt;.giochi (+ .sig, se passar --key)</code></pre>
+<p>O pacote leva <code>metadata.json</code>, <code>capa.png</code> e o que estiver em <code>bin/</code> — o que existe em <code>src/</code> é projeto, não pacote. Como preparar a pasta, o <code>metadata.json</code> e o <code>forge.json</code> está em <a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/adicionar-app.md">adicionar-app.md</a>.</p>
+<h3 id="5-6-portmaster-sideload">5.6 PortMaster (sideload)</h3>
+<p>O PortMaster não é conteúdo da loja: o pacote dele tem GPL dentro e vem de terceiro, sem a assinatura da Giochi. O que a imagem pode levar é o <strong>runtime</strong> (python3 + bubblewrap, <code>/roms</code> → <code>/user</code>, <code>OS_NAME</code> no <code>os-release</code>).</p>
+<p>O <code>README.txt</code> da release diz se o runtime está completo, ausente (opt-in desligado no build) ou incompleto. No aparelho, <code>giochi-selftest</code> confirma.</p>
+<p>Para instalar o pacote, declare-o num <code>sideload.json</code> ao lado dos <code>.giochi</code> — o exemplo com URL e SHA-256 medidos está em <a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/app/pc/store/sideload.exemplo.json"><code>sideload.exemplo.json</code></a>. Copie para <code>dist/pacotes/sideload.json</code> e:</p>
+<pre><code class="language-bash">app/pc/store/bin/giochi-store listar --src dist/pacotes
+#   PortMaster  1.0.0  native  25 MB  SIDELOAD (sem .sig)
+
+app/pc/store/bin/giochi-store instalar --src dist/pacotes --aceitar-sideload</code></pre>
+<p>O <code>--aceitar-sideload</code> é obrigatório: sem ele, o pacote sem <code>.sig</code> é recusado — e é o certo, porque procedência não verificada não pode passar por conteúdo da loja. No painel, a confirmação aparece na tela antes de enviar.</p>
+<h3 id="5-7-itch-io">5.7 itch.io</h3>
+<p>O painel lê a <strong>sua</strong> biblioteca no itch.io (<code>/my-games</code>), filtra o que o console roda (<code>linux</code> + <code>arm64</code>) e converte o upload em <code>.giochi</code> <strong>sem <code>.sig</code></strong> (você é quem comprou; a Giochi não publicou aquele conteúdo). O que fica de fora aparece com o nome, não desaparece.</p>
+<p>Passo a passo: seção <strong>itch.io</strong> → colar a API key (ela é usada na requisição e não é guardada) → <strong>Ler coleções</strong> → <strong>importar &lt;arquivo&gt;</strong>. Depois o pacote aparece como <code>SIDELOAD</code> na lista e o envio pede confirmação.</p>
+<h2 id="6-conferir-o-que-esta-instalado">6. Conferir o que está instalado</h2>
+<ul>
+<li><p><strong>No aparelho:</strong> abra o launcher. Jogos ficam na aba Jogos; apps na aba Apps. Ele relê o disco a cada 2 s, então o que você instalou aparece sem reiniciar. A tela vazia diz em <strong>quais pastas</strong> o launcher procurou.</p></li>
+<li><p><strong>Pelo PC, por SSH:</strong> <code>bash scripts/aparelho.sh diagnostico</code> mostra o catálogo detectado, as quatro raízes e o espaço de <code>/user</code>.</p></li>
+<li><p><strong>Pelo launcher, no terminal:</strong> <code>giochi-launcher --listar</code> imprime quantos app(s) o catálogo tem.</p></li>
+<li><p><strong>Pelo painel:</strong> a coluna <strong>no console</strong> distingue instalado de &quot;só arquivo&quot;.</p></li>
+</ul>
+<h3 id="6-1-remover-um-app-ou-jogo">6.1 Remover um app ou jogo</h3>
+<p>O que a loja instalou vive em <code>/user/apps/&lt;id&gt;</code> (app) ou <code>/user/games/&lt;id&gt;</code> (jogo). <strong>Apagar a pasta é desinstalar</strong>: o launcher varre as quatro raízes na abertura e monta a lista do que existe no disco, então não há registro para editar em outro lugar. Pelo PC:</p>
+<pre><code class="language-bash"># troque o caminho pelo do seu cartão montado
+rm -rf /media/&lt;você&gt;/GIOCHI_USER/apps/&lt;id&gt;</code></pre>
+<p>O que veio <strong>na imagem</strong> fica em <code>/opt/giochi</code>, que é somente leitura: para tirar um app embutido é preciso gravar outra imagem.</p>
+<h3 id="6-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">6.2 Atualizar o sistema (e o que a gravação apaga)</h3>
+<p>Ainda não há atualização pelo aparelho. Versão nova é imagem nova gravada no cartão — e gravar o <code>.img</code> <strong>apaga tudo</strong>, incluindo <code>/user</code>, onde estão os seus jogos, os apps da loja e as músicas.</p>
+<p>Antes de regravar:</p>
+<pre><code class="language-bash"># do cartão para o PC — o que não vem na imagem
+cp -r /media/&lt;você&gt;/GIOCHI_USER/apps  ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/games ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/musica ~/giochi-backup/</code></pre>
+<p>Depois de regravar, devolva as pastas para o cartão — ou reinstale os <code>.giochi</code> pelo painel, que é o caminho que atualiza o catálogo de uma vez.</p>
+<h2 id="7-problemas-comuns">7. Problemas comuns</h2>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Instalei e não aparece no launcher</td><td>o <code>.giochi</code> foi só copiado, não extraído</td><td>use <strong>Enviar</strong> no modo <code>ssh</code>, ou rode <code>aparelho.sh instalar-do-cartao</code>; o log do launcher diz <code>entrou o app …</code> quando ele vê</td></tr>
+<tr><td>&quot;Pacote sem assinatura&quot;</td><td>conteúdo de terceiro (PortMaster, itch.io)</td><td>confirme o sideload (<code>--aceitar-sideload</code> / botão do painel)</td></tr>
+<tr><td>&quot;Assinatura não confere&quot;</td><td>pacote assinado com a chave do PC, aparelho confere com a dele</td><td>o painel oferece enviar assim mesmo e explica o que se perde</td></tr>
+<tr><td>&quot;Sem espaço&quot;</td><td>a partição <code>/user</code> encheu</td><td><code>giochi-store espaco</code>; apague pacotes antigos ou use outro cartão</td></tr>
+<tr><td>O painel não acha o console</td><td>cabo, rede ou cartão</td><td>veja o campo <code>cabo:</code>; o aparelho responde em <code>10.55.0.2</code> pelo USB</td></tr>
+<tr><td>PortMaster não abre</td><td>runtime não incluído no build</td><td><code>giochi-selftest</code> no aparelho; sem python3/bwrap o pacote não roda</td></tr>
+<tr><td>Controle responde no layout errado</td><td>controle virtual incompleto na imagem</td><td><code>/etc/init.d/S52gamepad status</code>; o <code>README.txt</code> da release diz o veredito</td></tr>
+<tr><td>O jogo abre e fecha</td><td>dependência ausente ou GLES</td><td>veja o log em <code>/tmp/giochi.log</code>; o <code>README.txt</code> diz o que a imagem tem</td></tr>
+</tbody>
+</table></div>
+<h2 id="8-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">8. O que ainda não existe (e por isso não está prometido aqui)</h2>
+<ul>
+<li><p><strong>Servidor de loja.</strong> A <code>loja</code> gráfica mostra catálogo e fluxo de pagamento em simulação; ainda não há backend cobrando. O caminho que instala hoje é o painel/<code>store</code> com pacotes locais.</p></li>
+<li><p><strong>Instalação sozinha pelo cartão.</strong> Copiar o <code>.giochi</code> para <code>games/</code> não instala: o sistema não tem serviço de init que leia pacotes. Quem extrai é o <code>instalar-do-cartao</code>, disparado pelo PC.</p></li>
+<li><p><strong>Verificação de assinatura no aparelho.</strong> O instalador do cartão confere SHA-256 e o entrypoint, mas não a assinatura Ed25519 — o PC confere antes de enviar.</p></li>
+<li><p><strong>Envio pelo <code>.pyz</code>.</strong> O painel empacotado não leva o <code>scripts/aparelho.sh</code>; o modo <code>ssh</code> pede o repositório clonado.</p></li>
+<li><p><strong>Release dos programas de PC.</strong> Enquanto não houver uma release do Giochi app com <code>dist/pc/</code>, gere os <code>.pyz</code> com <code>node scripts/empacotar-pc.mjs</code>.</p></li>
+</ul>
+<h2 id="9-maquina-virtual-qemu">9. Máquina virtual (QEMU)</h2>
+<p>Para conhecer o sistema sem hardware, baixe o disco e o kernel do alvo virtual. O <code>README.txt</code> traz o comando pronto; o login é <code>root</code>, senha definida no build (padrão <code>giochi-system</code>). A imagem é <strong>headless</strong>: o console serial é a interface, e os apps rodam à mão:</p>
+<pre><code class="language-bash">SDL_VIDEODRIVER=dummy /opt/giochi/apps/launcher/bin/giochi-launcher</code></pre>
+<p>Os jogos 3D pedem GLES e não abrem numa VM sem GPU. O alvo virtual <strong>não</strong> é cartão: gravar o disco num cartão SD não produz um aparelho que inicializa.</p>
+<h2 id="10-onde-ler-mais">10. Onde ler mais</h2>
+<ul>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/juncao.md">Junção</a> — o contrato entre sistema, apps e jogos.</p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/site.md">Site</a> — como a página de download é gerada.</p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/pc.md">Giochi app — programas de PC</a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/loja.md">Giochi app — loja</a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/pacote.md">Giochi app — pacote <code>.giochi</code></a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/cartao-sd.md">Giochi app — apps no cartão</a></p></li>
+</ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="muted small">Giochi OS · guia de uso</p>
+    <p class="muted small">
+      <a href="../index.html">Voltar à página de download</a> ·
+      <a href="https://github.com/xtrempkch-droid/GIOCHI-OS/tree/main/docs">Documentação técnica</a> ·
+      <a href="https://github.com/xtrempkch-droid/GIOCHI-OS">Repositório</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

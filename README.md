@@ -14,12 +14,16 @@ A **junção** e a **publicação** do projeto Giochi. Duas funções, uma pasta
 | [Giochi games](https://github.com/xtrempkch-droid/GIOCHI-GAMES) | Os jogos, cada um numa pasta com `metadata.json` |
 | **Giochi os** (este) | Junta os três e publica a imagem + o site |
 
+Para **usar** o sistema no dia a dia — gravar o cartão, navegar no launcher e
+instalar apps e jogos pela loja — veja o [guia de uso em HTML](docs/guia-uso.html)
+(ou o [Markdown](docs/guia-uso.md), que é a fonte dele).
+
 ## Como funciona a junção
 
 Duas fases, porque a ordem importa e cada uma roda em lugar diferente.
 
 ```text
-   Giochi app/app/  +  Giochi games/
+   Giochi app/app/ (device/ + pc/)  +  Giochi games/
         │
         │  fase 1: apps  (ANTES do build)
         ▼
@@ -152,12 +156,13 @@ Detalhes em [docs/site.md](docs/site.md).
 ## Comandos
 
 ```bash
-node tests/run-all.mjs                              # 69 testes
+node tests/run-all.mjs                              # 146 testes
 node scripts/assemble.mjs apps --apps <app/> --out <staging>            # um catálogo
 node scripts/assemble.mjs apps --apps <app/>,<jogos/> --out <staging>   # dois
 node scripts/assemble.mjs package --system <out/device> --apps <app/> --apps <jogos/> \
   --out dist --version 0.1.1 --compress xz --inject-apps
 node scripts/build-site.mjs --dist dist
+node scripts/build-help.mjs                         # docs/guia-uso.html (gerado do .md)
 ```
 
 ## Estrutura
@@ -177,20 +182,28 @@ Giochi os/
 │       ├── qemu.mjs           # comando de boot do alvo virtual
 │       ├── names.mjs          # nome cru × nome comprimido
 │       ├── inject.mjs         # escreve overlay no ext4 sem montar
+│       ├── markdown.mjs       # o subconjunto de Markdown que a doc usa
+│       ├── help.mjs           # gera o guia de uso em HTML
 │       └── fs.mjs             # hash, JSON, listagem
 ├── site/
 │   ├── template.html
-│   └── assets/style.css
+│   └── assets/
+│       ├── style.css          # o site
+│       └── help.css           # o guia de uso
 ├── tests/
 └── docs/
+    ├── guia-uso.md            # fonte do guia
+    └── guia-uso.html          # guia publicado (gerado, commitado)
 ```
 
 ## Estado
 
-O que está **verificado**: 133 testes passando — junção, verificação de checksum,
+O que está **verificado**: 146 testes passando — junção, verificação de checksum,
 regra de licença, geração do site com links corretos, publicação de alvo virtual
 (disco + kernel), compressão, leitura do `index.json` de dentro do `rootfs.ext4`,
-verificação do controle virtual e do runtime do PortMaster na imagem.
+verificação do controle virtual e do runtime do PortMaster na imagem, o recorte
+do catálogo de apps no layout `device/` + `pc/`, e o guia de uso em HTML sempre
+igual ao Markdown que o gera.
 
 O que **não** está: nenhum build de hardware rodado a partir daqui. A montagem do
 cartão (`genimage`/`make-sd-image.sh`) é do Giochi System; este repositório só

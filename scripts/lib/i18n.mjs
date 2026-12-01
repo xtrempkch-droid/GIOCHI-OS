@@ -75,6 +75,7 @@ export const TEXTOS = {
     "nav.sdCard": "SD card",
     "nav.qemu": "Virtual machine (QEMU)",
     "nav.deviceList": "List and requirements",
+    "nav.guide": "User guide (pt-BR)",
     "nav.about": "How it is made",
     "nav.repos": "Repositories",
     "nav.license": "Licenses",
@@ -137,6 +138,10 @@ export const TEXTOS = {
     "write.step4": "Check the result",
     "write.step4note":
       "The partition number changes with the device layout — the <code>README.txt</code> of your device tells you which. A filesystem error here means a bad card or an interrupted write.",
+
+    "guide.cardTitle": "Using the system",
+    "guide.cardText":
+      "The card is ready: the launcher starts on boot. Apps and games that are not in the image are installed from the store, which runs on your computer — not on the device.",
 
     "qemu.title": "Run in a virtual machine",
     "qemu.lede":
@@ -230,6 +235,7 @@ export const TEXTOS = {
     "nav.sdCard": "SD 存储卡",
     "nav.qemu": "虚拟机（QEMU）",
     "nav.deviceList": "列表与要求",
+    "nav.guide": "使用指南 (pt-BR)",
     "nav.about": "制作方式",
     "nav.repos": "代码仓库",
     "nav.license": "许可证",
@@ -292,6 +298,10 @@ export const TEXTOS = {
     "write.step4": "检查结果",
     "write.step4note":
       "分区号随设备布局而变 —— 你设备的 <code>README.txt</code> 会说明是哪一个。这里出现文件系统错误，意味着卡有问题或写入被中断。",
+
+    "guide.cardTitle": "使用系统",
+    "guide.cardText":
+      "卡已就绪：开机即进入启动器。镜像中没有的应用和游戏通过商店安装，商店运行在你的电脑上，而不是设备上。",
 
     "qemu.title": "在虚拟机中运行",
     "qemu.lede":
@@ -381,6 +391,7 @@ export const TEXTOS = {
     "nav.sdCard": "SD कार्ड",
     "nav.qemu": "वर्चुअल मशीन (QEMU)",
     "nav.deviceList": "सूची और आवश्यकताएँ",
+    "nav.guide": "उपयोगकर्ता गाइड (pt-BR)",
     "nav.about": "यह कैसे बनता है",
     "nav.repos": "रिपॉज़िटरी",
     "nav.license": "लाइसेंस",
@@ -444,6 +455,10 @@ export const TEXTOS = {
     "write.step4": "नतीजा जाँचें",
     "write.step4note":
       "पार्टीशन नंबर डिवाइस के लेआउट से बदलता है — आपके डिवाइस का <code>README.txt</code> बताता है कौन सा। यहाँ फ़ाइलसिस्टम त्रुटि का मतलब है खराब कार्ड या रुका हुआ लेखन।",
+
+    "guide.cardTitle": "सिस्टम का उपयोग",
+    "guide.cardText":
+      "कार्ड तैयार है: बूट पर लॉन्चर शुरू होता है। जो ऐप और गेम इमेज में नहीं हैं, वे स्टोर से इंस्टॉल होते हैं, जो आपके कंप्यूटर पर चलता है — डिवाइस पर नहीं।",
 
     "qemu.title": "वर्चुअल मशीन में चलाएँ",
     "qemu.lede":
@@ -534,6 +549,7 @@ export const TEXTOS = {
     "nav.sdCard": "Tarjeta SD",
     "nav.qemu": "Máquina virtual (QEMU)",
     "nav.deviceList": "Lista y requisitos",
+    "nav.guide": "Guía de uso (pt-BR)",
     "nav.about": "Cómo se hace",
     "nav.repos": "Repositorios",
     "nav.license": "Licencias",
@@ -597,6 +613,10 @@ export const TEXTOS = {
     "write.step4": "Comprueba el resultado",
     "write.step4note":
       "El número de partición cambia con el diseño del dispositivo — el <code>README.txt</code> de tu dispositivo dice cuál. Un error de filesystem aquí significa tarjeta mala o escritura interrumpida.",
+
+    "guide.cardTitle": "Usar el sistema",
+    "guide.cardText":
+      "La tarjeta está lista: el launcher arranca al encender. Las apps y los juegos que no vienen en la imagen se instalan desde la tienda, que se ejecuta en tu computadora, no en el dispositivo.",
 
     "qemu.title": "Ejecutar en una máquina virtual",
     "qemu.lede":
@@ -690,6 +710,7 @@ export const TEXTOS = {
     "nav.sdCard": "Carte SD",
     "nav.qemu": "Machine virtuelle (QEMU)",
     "nav.deviceList": "Liste et prérequis",
+    "nav.guide": "Guide d'utilisation (pt-BR)",
     "nav.about": "Comment c'est fait",
     "nav.repos": "Dépôts",
     "nav.license": "Licences",
@@ -753,6 +774,10 @@ export const TEXTOS = {
     "write.step4": "Vérifiez le résultat",
     "write.step4note":
       "Le numéro de partition change avec le découpage de l'appareil — le <code>README.txt</code> de votre appareil indique lequel. Une erreur de système de fichiers ici signifie carte défectueuse ou écriture interrompue.",
+
+    "guide.cardTitle": "Utiliser le système",
+    "guide.cardText":
+      "La carte est prête : le launcher démarre au boot. Les apps et les jeux absents de l'image s'installent depuis la boutique, qui tourne sur votre ordinateur — pas sur l'appareil.",
 
     "qemu.title": "Lancer dans une machine virtuelle",
     "qemu.lede":
@@ -846,6 +871,7 @@ export const TEXTOS = {
     "nav.sdCard": "بطاقة SD",
     "nav.qemu": "جهاز افتراضي (QEMU)",
     "nav.deviceList": "القائمة والمتطلبات",
+    "nav.guide": "دليل الاستخدام (pt-BR)",
     "nav.about": "كيف يُصنع",
     "nav.repos": "المستودعات",
     "nav.license": "الرخص",
@@ -909,6 +935,10 @@ export const TEXTOS = {
     "write.step4": "تحقّق من النتيجة",
     "write.step4note":
       "رقم القسم يتغيّر حسب تقسيم الجهاز — و<code>README.txt</code> لجهازك يحدّده. خطأ في نظام الملفات هنا يعني بطاقة تالفة أو كتابة متوقفة.",
+
+    "guide.cardTitle": "استخدام النظام",
+    "guide.cardText":
+      "البطاقة جاهزة: يبدأ المشغّل عند الإقلاع. التطبيقات والألعاب غير الموجودة في الصورة تُثبَّت من المتجر، وهو يعمل على حاسوبك لا على الجهاز.",
 
     "qemu.title": "التشغيل في جهاز افتراضي",
     "qemu.lede":
@@ -998,6 +1028,7 @@ export const TEXTOS = {
     "nav.sdCard": "SD কার্ড",
     "nav.qemu": "ভার্চুয়াল মেশিন (QEMU)",
     "nav.deviceList": "তালিকা ও প্রয়োজনীয়তা",
+    "nav.guide": "ব্যবহার নির্দেশিকা (pt-BR)",
     "nav.about": "কীভাবে তৈরি",
     "nav.repos": "রিপোজিটরি",
     "nav.license": "লাইসেন্স",
@@ -1060,6 +1091,10 @@ export const TEXTOS = {
     "write.step4": "ফল যাচাই করুন",
     "write.step4note":
       "পার্টিশন নম্বর ডিভাইসের বিন্যাস অনুযায়ী বদলায় — আপনার ডিভাইসের <code>README.txt</code> বলে দেয় কোনটি। এখানে ফাইলসিস্টেম ত্রুটি মানে খারাপ কার্ড বা বাধাগ্রস্ত লেখা।",
+
+    "guide.cardTitle": "সিস্টেম ব্যবহার",
+    "guide.cardText":
+      "কার্ড প্রস্তুত: বুটে লঞ্চার চালু হয়। ইমেজে না থাকা অ্যাপ ও গেম স্টোর থেকে ইনস্টল হয়, যা আপনার কম্পিউটারে চলে — ডিভাইসে নয়।",
 
     "qemu.title": "ভার্চুয়াল মেশিনে চালান",
     "qemu.lede":
@@ -1150,6 +1185,7 @@ export const TEXTOS = {
     "nav.sdCard": "Cartão SD",
     "nav.qemu": "Máquina virtual (QEMU)",
     "nav.deviceList": "Lista e requisitos",
+    "nav.guide": "Guia de uso",
     "nav.about": "Como é feito",
     "nav.repos": "Repositórios",
     "nav.license": "Licenças",
@@ -1212,6 +1248,10 @@ export const TEXTOS = {
     "write.step4": "Confira o resultado",
     "write.step4note":
       "O número da partição muda com o layout do aparelho — o <code>README.txt</code> do seu aparelho diz qual. Erro de filesystem aqui significa cartão ruim ou gravação interrompida.",
+
+    "guide.cardTitle": "Usar o sistema",
+    "guide.cardText":
+      "O cartão está pronto: o launcher sobe no boot. Apps e jogos que não vêm na imagem são instalados pela loja, que roda no seu computador — não no aparelho.",
 
     "qemu.title": "Rodar na máquina virtual",
     "qemu.lede":
@@ -1305,6 +1345,7 @@ export const TEXTOS = {
     "nav.sdCard": "Карта SD",
     "nav.qemu": "Виртуальная машина (QEMU)",
     "nav.deviceList": "Список и требования",
+    "nav.guide": "Руководство пользователя (pt-BR)",
     "nav.about": "Как это сделано",
     "nav.repos": "Репозитории",
     "nav.license": "Лицензии",
@@ -1368,6 +1409,10 @@ export const TEXTOS = {
     "write.step4": "Проверьте результат",
     "write.step4note":
       "Номер раздела зависит от разметки устройства — в <code>README.txt</code> вашего устройства указано, какой. Ошибка файловой системы здесь означает плохую карту или прерванную запись.",
+
+    "guide.cardTitle": "Использование системы",
+    "guide.cardText":
+      "Карта готова: при загрузке запускается лаунчер. Приложения и игры, которых нет в образе, ставятся из магазина, который работает на вашем компьютере, а не на устройстве.",
 
     "qemu.title": "Запуск в виртуальной машине",
     "qemu.lede":
@@ -1461,6 +1506,7 @@ export const TEXTOS = {
     "nav.sdCard": "SD کارڈ",
     "nav.qemu": "ورچوئل مشین (QEMU)",
     "nav.deviceList": "فہرست اور تقاضے",
+    "nav.guide": "صارف گائیڈ (pt-BR)",
     "nav.about": "یہ کیسے بنتا ہے",
     "nav.repos": "ریپوزٹریز",
     "nav.license": "لائسنس",
@@ -1523,6 +1569,10 @@ export const TEXTOS = {
     "write.step4": "نتیجہ جانچیں",
     "write.step4note":
       "پارٹیشن نمبر ڈیوائس کی ترتیب سے بدلتا ہے — آپ کی ڈیوائس کا <code>README.txt</code> بتاتا ہے کون سا۔ یہاں فائل سسٹم خرابی کا مطلب خراب کارڈ یا رکی ہوئی لکھائی ہے۔",
+
+    "guide.cardTitle": "سسٹم کا استعمال",
+    "guide.cardText":
+      "کارڈ تیار ہے: بوٹ پر لانچر شروع ہوتا ہے۔ جو ایپس اور گیمز امیج میں نہیں ہیں وہ اسٹور سے انسٹال ہوتے ہیں، جو آپ کے کمپیوٹر پر چلتا ہے — ڈیوائس پر نہیں۔",
 
     "qemu.title": "ورچوئل مشین میں چلائیں",
     "qemu.lede":

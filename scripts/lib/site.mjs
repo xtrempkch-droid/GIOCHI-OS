@@ -37,7 +37,7 @@ function escapeHtml(value) {
  * Embutida em vez de ser o PNG de 126 KB reduzido a 28×28: o arquivo não
  * carrega informação que justifique o peso, e SVG inline não é um segundo arquivo.
  */
-const MARK_SVG = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+export const MARK_SVG = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <defs><linearGradient id="giochi-mark" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#8ed0f8"/><stop offset="1" stop-color="#1f6feb"/>
         </linearGradient></defs>
@@ -53,7 +53,7 @@ const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"
 <path d="M19.6 11.7l5.6 8.6M25.2 11.7l-5.6 8.6" stroke="#04121d" stroke-width="2.6" stroke-linecap="round"/>
 </svg>`;
 
-function faviconUri() {
+export function faviconUri() {
   return `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG.replace(/\n/g, ""))}`;
 }
 
@@ -772,6 +772,24 @@ function resolveLinks({ releases, downloadBase, copyImages, singleFile, repo }) 
   return warnings;
 }
 
+/**
+ * Leva o guia de uso para junto da cópia local.
+ *
+ * No arquivo único o link `docs/guia-uso.html` é relativo à raiz do
+ * repositório, e é lá que ele funciona (Pages, subpasta ou `file://`). No modo
+ * com pasta, a página mora em `site/dist/`, e o link relativo cairia em
+ * `site/dist/docs/...` — que não existe. Copiar o arquivo mantém o mesmo HTML
+ * nos dois modos, que é a razão de existir um template só.
+ */
+function copyHelpPage({ stylePath, outDir }) {
+  const origem = path.resolve(path.dirname(stylePath), "..", "..", "docs", "guia-uso.html");
+  if (!isFile(origem)) return false;
+  const destino = path.join(outDir, "docs", "guia-uso.html");
+  mkdirSync(path.dirname(destino), { recursive: true });
+  copyFileSync(origem, destino);
+  return true;
+}
+
 /** Copia imagens, kernel e os arquivos por aparelho para `outDir/downloads/`. */
 function copyDownloads({ releases, outDir }) {
   const downloadsDir = path.join(outDir, "downloads");
@@ -827,7 +845,10 @@ export function generateSite({
 
   warnings.push(...resolveLinks({ releases, downloadBase, copyImages, singleFile, repo }));
 
-  if (!singleFile && copyImages) copyDownloads({ releases, outDir });
+  if (!singleFile && copyImages) {
+    copyDownloads({ releases, outDir });
+    copyHelpPage({ stylePath, outDir });
+  }
 
   // O CSS é a única dependência visual que sobra. No arquivo único ele entra
   // inline; no modo com pasta, é copiado como antes.

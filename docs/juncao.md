@@ -436,7 +436,7 @@ mesmo id escreveriam em `/opt/giochi/apps/<id>`, um apagaria o outro, e o
 
 | Raiz | Forma | Como a lista nasce |
 | --- | --- | --- |
-| `GIOCHI-APP/app` | declarada | `apps.json` lista cada app |
+| `GIOCHI-APP/app` | declarada | `apps.json` lista cada app; `folder` é `device/<slug>` ou `pc/<slug>` |
 | `GIOCHI-GAMES` | derivada | varre as pastas de primeiro nível |
 
 O repositório de jogos nasceu sem `apps.json`: cada jogo é uma pasta com
@@ -464,6 +464,13 @@ release:
   declarar um `apps.json` silencia e fixa `status`/`distribution`.
 
 Um `apps.json` presente **manda**: a derivação é plano B, não fusão.
+
+O `folder` do `apps.json` é relativo à raiz do catálogo. Desde 01/12/2026 ele
+carrega o grupo — os apps do aparelho moram em `app/device/`, os de PC em
+`app/pc/` —, e a fase `apps` continua juntando `appsRoot + folder`. O que mudou
+foi o recorte do CI: `sparse-checkout` com `/app/*/` não cruza `/` e deixava as
+pastas de fora; o `release.yml` usa `/app/**/` desde então, e um teste casa os
+padrões com caminhos reais para essa regressão não voltar.
 
 ### As duas rotas para um app de outro repositório
 
