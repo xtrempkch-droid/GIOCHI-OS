@@ -338,6 +338,14 @@ A **`v0.1.4`** é a release boa: publicada pelo `release.yml` sem intervenção,
 **quatro** aparelhos (X55, X35H, R35S e QEMU) e a página em dez idiomas. O robô
 commitou a página (`2877812`, `site: página de download da 0.1.4`) no `main`.
 
+> **Build reduzido desde 02/12/2026.** O `device/devices.json` do GIOCHI-SYSTEM
+> passou a habilitar só **`powkiddy-x55` e `qemu-aarch64`** (`r35s`,
+> `powkiddy-x35h`, `powkiddy-x35s`, `steamdeck` e `generic-x64` ficaram
+> `enabled: false`, com pasta, `device.json` e testes intactos). O `discover`
+> deste repositório lê esse arquivo, então a próxima release publica **dois**
+> cards — não quatro. Não é regressão: é a matriz que o sistema declara. Para
+> uma release com os quatro, religue `enabled` lá e dispare de novo.
+
 A imagem veio do build `37e08b1` (run `45905065339` do GIOCHI-SYSTEM, Buildroot
 2025.02) — é esse commit que os números abaixo medem.
 
