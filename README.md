@@ -14,8 +14,9 @@ A **junção** e a **publicação** do projeto Giochi. Duas funções, uma pasta
 | [Giochi games](https://github.com/xtrempkch-droid/GIOCHI-GAMES) | Os jogos, cada um numa pasta com `metadata.json` |
 | **Giochi os** (este) | Junta os três e publica a imagem + o site |
 
-Para **usar** o sistema no dia a dia — gravar o cartão, navegar no launcher e
-instalar apps e jogos pela loja — veja o [guia de uso em HTML](docs/guia-uso.html)
+Para **usar** o sistema no dia a dia — gravar o cartão, navegar no launcher,
+instalar apps e jogos pela loja, e instalar emuladores e ROMs — veja o
+[guia de uso em HTML](docs/guia-uso.html)
 (ou o [Markdown](docs/guia-uso.md), que é a fonte dele).
 
 ## Como funciona a junção

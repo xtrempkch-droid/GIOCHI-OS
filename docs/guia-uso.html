@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guia de uso — sistema, loja, apps e jogos · Giochi OS</title>
-<meta name="description" content="Como gravar a imagem no cartão, usar o launcher no aparelho e instalar apps e jogos pela loja, que roda no PC.">
+<title>Guia de uso — sistema, loja, apps, jogos e emuladores · Giochi OS</title>
+<meta name="description" content="Como gravar a imagem no cartão, usar o launcher no aparelho, instalar apps e jogos pela loja (que roda no PC) e instalar emuladores e ROMs.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231f6feb%22%2F%3E%3Ccircle%20cx%3D%2212.4%22%20cy%3D%2216%22%20r%3D%224.5%22%20fill%3D%22none%22%20stroke%3D%22%2304121d%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M19.6%2011.7l5.6%208.6M25.2%2011.7l-5.6%208.6%22%20stroke%3D%22%2304121d%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>
@@ -748,8 +748,8 @@ pre code{color:var(--accent)}
 
 <main id="conteudo" class="ajuda">
   <div class="wrap">
-<h1 id="guia-de-uso-sistema-loja-apps-e-jogos">Guia de uso — sistema, loja, apps e jogos</h1>
-<p>Este é o guia de quem <strong>usa</strong> o Giochi, não o de quem compila. Ele cobre o caminho inteiro: gravar a imagem, ligar o aparelho, instalar apps e jogos e conferir se o que você instalou realmente aparece.</p>
+<h1 id="guia-de-uso-sistema-loja-apps-jogos-e-emuladores">Guia de uso — sistema, loja, apps, jogos e emuladores</h1>
+<p>Este é o guia de quem <strong>usa</strong> o Giochi, não o de quem compila. Ele cobre o caminho inteiro: gravar a imagem, ligar o aparelho, instalar apps e jogos pelo PC e, se quiser, instalar emuladores (RetroArch, PPSSPP e os cores) e copiar as ROMs para o cartão.</p>
 <blockquote>
 <p>Os programas de PC vivem no repositório <a href="https://github.com/xtrempkch-droid/GIOCHI-APP">Giochi app</a>. Desde 01/12/2026 eles estão em <code>app/pc/</code> (programas de PC) e os apps do aparelho em <code>app/device/</code>. Os comandos abaixo já usam os caminhos novos.</p>
 </blockquote>
@@ -758,9 +758,18 @@ pre code{color:var(--accent)}
       <ol>
         <li><a href="#inicio-rapido">Início rápido</a></li>
         <li><a href="#1-o-que-vem-na-imagem-e-o-que-nao-vem">1. O que vem na imagem — e o que não vem</a></li>
-        <li><a href="#2-gravar-a-imagem-no-cartao-sd">2. Gravar a imagem no cartão SD</a></li>
+        <li><a href="#2-gravar-a-imagem-no-cartao-sd">2. Gravar a imagem no cartão SD</a>
+          <ol>
+          <li><a href="#o-cartao-tem-tres-particoes">O cartão tem três partições</a></li>
+          <li><a href="#o-caminho-mais-seguro-flash-sd-sh">O caminho mais seguro: flash-sd.sh</a></li>
+          </ol>
+        </li>
         <li><a href="#3-primeiro-boot-e-launcher">3. Primeiro boot e launcher</a></li>
-        <li><a href="#4-onde-cada-coisa-fica-no-aparelho">4. Onde cada coisa fica no aparelho</a></li>
+        <li><a href="#4-onde-cada-coisa-fica-no-aparelho">4. Onde cada coisa fica no aparelho</a>
+          <ol>
+          <li><a href="#o-segundo-cartao">O segundo cartão</a></li>
+          </ol>
+        </li>
         <li><a href="#5-a-loja-quatro-programas-todos-no-pc">5. A loja: quatro programas, todos no PC</a>
           <ol>
           <li><a href="#5-1-prepare-o-pc">5.1 Prepare o PC</a></li>
@@ -772,16 +781,30 @@ pre code{color:var(--accent)}
           <li><a href="#5-7-itch-io">5.7 itch.io</a></li>
           </ol>
         </li>
-        <li><a href="#6-conferir-o-que-esta-instalado">6. Conferir o que está instalado</a>
+        <li><a href="#6-emuladores-retroarch-ppsspp-e-cores">6. Emuladores: RetroArch, PPSSPP e cores</a>
           <ol>
-          <li><a href="#6-1-remover-um-app-ou-jogo">6.1 Remover um app ou jogo</a></li>
-          <li><a href="#6-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">6.2 Atualizar o sistema (e o que a gravação apaga)</a></li>
+          <li><a href="#6-1-quais-emuladores-existem">6.1 Quais emuladores existem</a></li>
+          <li><a href="#6-2-como-instalar-os-emuladores">6.2 Como instalar os emuladores</a></li>
+          <li><a href="#6-3-onde-os-emuladores-aparecem-no-launcher">6.3 Onde os emuladores aparecem no launcher</a></li>
+          <li><a href="#6-4-onde-colocar-as-roms-jogos">6.4 Onde colocar as ROMs (jogos)</a></li>
+          <li><a href="#6-5-abrir-um-jogo-direto-pelo-terminal-do-pc">6.5 Abrir um jogo direto pelo terminal do PC</a></li>
+          <li><a href="#6-6-controles">6.6 Controles</a></li>
+          <li><a href="#6-7-configuracao-saves-e-logs">6.7 Configuração, saves e logs</a></li>
+          <li><a href="#6-8-atualizar-remover-e-conferir">6.8 Atualizar, remover e conferir</a></li>
+          <li><a href="#6-9-problemas-comuns-de-emulador">6.9 Problemas comuns de emulador</a></li>
+          <li><a href="#6-10-o-que-foi-medido-e-o-que-ainda-nao-foi">6.10 O que foi medido — e o que ainda não foi</a></li>
           </ol>
         </li>
-        <li><a href="#7-problemas-comuns">7. Problemas comuns</a></li>
-        <li><a href="#8-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">8. O que ainda não existe (e por isso não está prometido aqui)</a></li>
-        <li><a href="#9-maquina-virtual-qemu">9. Máquina virtual (QEMU)</a></li>
-        <li><a href="#10-onde-ler-mais">10. Onde ler mais</a></li>
+        <li><a href="#7-conferir-o-que-esta-instalado">7. Conferir o que está instalado</a>
+          <ol>
+          <li><a href="#7-1-remover-um-app-ou-jogo">7.1 Remover um app ou jogo</a></li>
+          <li><a href="#7-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">7.2 Atualizar o sistema (e o que a gravação apaga)</a></li>
+          </ol>
+        </li>
+        <li><a href="#8-problemas-comuns">8. Problemas comuns</a></li>
+        <li><a href="#9-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">9. O que ainda não existe (e por isso não está prometido aqui)</a></li>
+        <li><a href="#10-maquina-virtual-qemu">10. Máquina virtual (QEMU)</a></li>
+        <li><a href="#11-onde-ler-mais">11. Onde ler mais</a></li>
       </ol>
     </nav>
 <h2 id="inicio-rapido">Início rápido</h2>
@@ -789,6 +812,7 @@ pre code{color:var(--accent)}
 <li><p><strong>Grave a imagem</strong> do seu aparelho no cartão SD (§2).</p></li>
 <li><p><strong>Ligue e navegue</strong> com o direcional + <strong>A</strong>; o idioma é escolhido na primeira abertura (§3).</p></li>
 <li><p><strong>Instale apps e jogos pelo PC</strong>: abra o painel, ligue o aparelho no cabo USB e use <strong>Enviar</strong> no modo <code>ssh</code> (§5.2). A loja não roda no aparelho.</p></li>
+<li><p><strong>Quer rodar emuladores?</strong> Instale o RetroArch (e o PPSSPP, se quiser) e os cores pelo painel ou pela linha de comando (§6.2), e copie as ROMs para <code>/user/roms/&lt;sistema&gt;</code> (§6.4).</p></li>
 </ol>
 <h2 id="1-o-que-vem-na-imagem-e-o-que-nao-vem">1. O que vem na imagem — e o que não vem</h2>
 <div class="tabela-rolavel"><table>
@@ -798,28 +822,48 @@ pre code{color:var(--accent)}
 <tr><td>Launcher (a interface do aparelho)</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/launcher</code></td></tr>
 <tr><td>Apps de imagem (ex.: <code>musica</code>)</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/&lt;id&gt;</code></td></tr>
 <tr><td>Jogos embutidos no build</td><td><strong>sim</strong></td><td><code>/opt/giochi/apps/&lt;id&gt;</code> — é onde a junção escreve; o launcher também lê <code>/opt/giochi/games/&lt;id&gt;</code></td></tr>
+<tr><td>Wrappers de emulador (<code>giochi-retro</code>, <code>giochi-psp</code>, <code>giochi-ds</code>, <code>giochi-dc</code>, <code>giochi-scummvm</code>, <code>giochi-ps2</code>, <code>giochi-3ds</code>)</td><td><strong>sim</strong></td><td><code>/usr/bin</code> — instalam e abrem cada emulador (§6)</td></tr>
+<tr><td>Emuladores e cores (RetroArch, PPSSPP, cores libretro)</td><td><strong>não</strong></td><td>são de terceiros (GPL/MPL); vão para <code>/user</code> (§6.2)</td></tr>
 <tr><td>Painel, store, forge e loja (GUI)</td><td><strong>não</strong></td><td>rodam no <strong>PC</strong></td></tr>
 <tr><td>Pacote do PortMaster</td><td><strong>não</strong></td><td>sideload, instalado em <code>/user</code></td></tr>
+<tr><td>Runtime do PortMaster (python3 + bubblewrap)</td><td><strong>sim</strong> (opt-in do build)</td><td>o <code>README.txt</code> da release diz se entrou</td></tr>
 </tbody>
 </table></div>
-<p>A loja <strong>não roda no aparelho</strong>. O console é aarch64 e sem servidor de loja; o PC é onde você compra, organiza e envia. O que a imagem entrega é o sistema e o launcher; apps e jogos que não vieram no build chegam depois, pela loja ou pelo cartão.</p>
+<p>A loja <strong>não roda no aparelho</strong>. O console é aarch64 e sem servidor de loja; o PC é onde você compra, organiza e envia. O que a imagem entrega é o sistema, o launcher e os wrappers; apps, jogos, emuladores e cores que não vieram no build chegam depois, pela loja ou pelo cartão.</p>
 <h2 id="2-gravar-a-imagem-no-cartao-sd">2. Gravar a imagem no cartão SD</h2>
 <p>Baixe o arquivo do <strong>seu</strong> aparelho na página de download. O nome segue <code>giochi-&lt;aparelho&gt;-&lt;versão&gt;.img.xz</code>.</p>
 <pre><code class="language-bash"># 1. confira o checksum do aparelho (o arquivo &lt;aparelho&gt;-SHA256SUMS)
 sha256sum -c powkiddy-x55-SHA256SUMS
 
 # 2. descomprima — o dd grava bytes crus, não o .xz
-xz -dk giochi-powkiddy-x55-0.1.5.1.img.xz
+xz -dk giochi-powkiddy-x55-0.1.5.9.img.xz
 
 # 3. grave (troque /dev/sdX pelo cartão CERTO)
-sudo dd if=giochi-powkiddy-x55-0.1.5.1.img of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
+sudo dd if=giochi-powkiddy-x55-0.1.5.9.img of=/dev/sdX bs=4M conv=fsync status=progress</code></pre>
 <blockquote>
 <p><strong>O cartão será apagado por completo.</strong> Confira o nome do dispositivo duas vezes (<code>lsblk</code> mostra o tamanho e o ponto de montagem). Gravar no disco do PC é o erro que não tem desfazer.</p>
 </blockquote>
 <p>O <code>README.txt</code> que acompanha a release repete estes passos com os nomes da sua versão e diz quais apps vieram embutidos.</p>
+<h3 id="o-cartao-tem-tres-particoes">O cartão tem três partições</h3>
+<p>O <code>.img</code> traz o cartão inteiro, dividido em três:</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Partição</th><th>Rótulo</th><th>Tamanho</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td>p1</td><td><code>GIOCHI_BOOT</code></td><td>256 MiB, FAT32</td><td>kernel, DTB e <code>extlinux.conf</code> — não ponha jogo aqui</td></tr>
+<tr><td>p2</td><td><code>GIOCHI</code></td><td>1 GiB, <strong>ext4</strong></td><td>o sistema — tamanho fixo, nunca cresce</td></tr>
+<tr><td>p3</td><td><code>GIOCHI_USER</code></td><td>o resto</td><td>os dados do usuário (<code>/user</code>): apps, jogos, música, ROMs, emuladores</td></tr>
+</tbody>
+</table></div>
+<p>A p3 nasce <strong>exFAT</strong> (o Windows abre pelo Explorer) e com o tamanho que sobra da <code>.img</code> (704 MiB). O primeiro boot <strong>cresce a p3 sozinho</strong> até o tamanho do cartão — se ela estiver vazia, que é o caso logo após gravar; em exFAT com dados do usuário o boot avisa e não toca em nada (não existe <code>resize</code> para exFAT/FAT). Quem grava com <code>flash-sd.sh --grow</code> já deixa no tamanho final. O formato da p3 pode ser <code>vfat</code> (FAT32, lido por tudo, teto de 4 GiB por arquivo) ou <code>ext4</code> — escolhido no build com <code>--user-fs</code>. A p2 <strong>nunca</strong> é FAT: sem bit de execução, symlink e device node, o sistema não sobe.</p>
+<h3 id="o-caminho-mais-seguro-flash-sd-sh">O caminho mais seguro: <code>flash-sd.sh</code></h3>
+<p>Se você tem o repositório do Giochi System clonado, o script embutido confere o destino (é disco removível? está desmontado? não é o disco do sistema?), grava, relê o cartão e compara o SHA-256 com o da imagem, e ainda confere que o <code>PARTUUID</code> do <code>extlinux.conf</code> existe na tabela:</p>
+<pre><code class="language-bash">sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.5.9.img /dev/sdX --list
+sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.5.9.img /dev/sdX --grow</code></pre>
+<p>Sem <code>--yes</code> ele pede o caminho do destino digitado antes de apagar o cartão. O <code>flash-sd.sh</code> lê <code>.img</code> cru ou <code>.gz</code> — para <code>.img.xz</code>, descomprima primeiro como no passo 2.</p>
 <h2 id="3-primeiro-boot-e-launcher">3. Primeiro boot e launcher</h2>
-<p>Coloque o cartão, ligue e espere. Na primeira abertura o launcher pede o idioma (dez disponíveis) e usa inglês como padrão; depois disso, <strong>Config › Aparência</strong> troca idioma e tema.</p>
-<p>O launcher <strong>relê o disco a cada 2 segundos</strong>: instalar um app pela loja com ele aberto faz o cartão novo aparecer sozinho, sem reiniciar. O log diz o que mudou (<code>catálogo: entrou o app «x»</code>), o que responde &quot;ele viu o meu?&quot; — e não só &quot;quantos ele vê&quot;.</p>
+<p>Coloque o cartão, ligue e espere. Na primeira abertura o launcher pede o idioma (dez disponíveis) e usa inglês como padrão; depois disso, <strong>Config › Aparência</strong> troca idioma e tema — <strong>Giochi Dark</strong> ou <strong>Star Dust</strong> (o segundo acrescenta a camada de efeitos: brasas, scanlines, halo do foco).</p>
+<p>A <strong>Home</strong> abre no carrossel 3D dos jogos. Quando o pacote tem <code>capa.png</code>, a capa aparece no carrossel, na biblioteca e no ícone da aba Apps; sem ela vale o monograma gerado.</p>
+<p>O launcher <strong>relê o disco a cada 2 segundos</strong>: instalar um app pela loja (ou um emulador) com ele aberto faz o cartão novo aparecer sozinho, sem reiniciar. O log diz o que mudou (<code>catálogo: entrou o app «x»</code>), o que responde &quot;ele viu o meu?&quot; — e não só &quot;quantos ele vê&quot;.</p>
 <div class="tabela-rolavel"><table>
 <thead><tr><th>Controle</th><th>O que faz</th></tr></thead>
 <tbody>
@@ -843,14 +887,22 @@ sudo dd if=giochi-powkiddy-x55-0.1.5.1.img of=/dev/sdX bs=4M conv=fsync status=p
 <tbody>
 <tr><td><code>/opt/giochi/apps/&lt;id&gt;</code></td><td>apps e jogos que vieram na imagem</td></tr>
 <tr><td><code>/opt/giochi/games/&lt;id&gt;</code></td><td>jogos que o build separou nessa raiz</td></tr>
-<tr><td><code>/user/apps/&lt;id&gt;</code></td><td>apps instalados pela loja</td></tr>
-<tr><td><code>/user/games/&lt;id&gt;</code></td><td>jogos instalados pela loja</td></tr>
+<tr><td><code>/user/apps/&lt;id&gt;</code></td><td>apps instalados pela loja e cartões criados pelo launcher (emuladores em <code>/user/apps/retroarch</code>, <code>/user/apps/ppsspp</code>; ports em <code>/user/apps/portmaster-&lt;nome&gt;</code>)</td></tr>
+<tr><td><code>/user/games/&lt;id&gt;</code></td><td>jogos instalados pela loja (e dados de jogos, ex.: a pasta do ScummVM)</td></tr>
 <tr><td><code>/user/musica</code></td><td>músicas do app Música</td></tr>
-<tr><td><code>/user/ports</code></td><td>ports instalados pelo PortMaster; a GUI deles também publica um cartão em <code>/user/apps/portmaster-&lt;nome&gt;</code></td></tr>
+<tr><td><code>/user/ports</code></td><td>ports instalados pelo PortMaster</td></tr>
+<tr><td><code>/user/roms/&lt;sistema&gt;/</code></td><td>ROMs dos emuladores — uma pasta por sistema (§6.4)</td></tr>
+<tr><td><code>/user/retroarch</code></td><td>RetroArch: runtime, cores (<code>cores/*.so</code>), config e saves</td></tr>
+<tr><td><code>/user/ppsspp</code></td><td>PPSSPP: runtime, jogos (<code>jogos/</code>), config e saves</td></tr>
+<tr><td><code>/user/config</code></td><td>configuração do launcher (idioma, tema)</td></tr>
+<tr><td><code>/user/home</code></td><td><code>$HOME</code> do sandbox do PortMaster — não apague</td></tr>
+<tr><td><code>/roms</code></td><td>atalho (symlink) para <code>/user</code>, o nome que o PortMaster espera</td></tr>
 </tbody>
 </table></div>
 <p>O launcher procura nas <strong>quatro</strong> raízes (<code>/opt/giochi/apps</code>, <code>/opt/giochi/games</code>, <code>/user/apps</code> e <code>/user/games</code>). O tipo (<code>app</code> ou <code>game</code>) decide a aba; quando o pacote declara o tipo errado para a raiz, o launcher avisa em vez de esconder.</p>
-<p><strong><code>/user</code> é uma partição separada</strong> (<code>GIOCHI_USER</code>), não o rootfs. Perguntar espaço com <code>df /</code> responde a pergunta errada — use <code>giochi-store espaco</code>, que mede o destino certo.</p>
+<p><strong><code>/user</code> é uma partição separada</strong> (a p3 <code>GIOCHI_USER</code>), não o rootfs. Perguntar espaço com <code>df /</code> responde a pergunta errada — use <code>giochi-store espaco</code>, que mede o destino certo.</p>
+<h3 id="o-segundo-cartao">O segundo cartão</h3>
+<p>O aparelho tem dois slots de SD. Um cartão no <strong>segundo slot</strong> também é montado em <code>/user</code> — sem sobrescrever o do sistema, que tem preferência — desde que tenha o rótulo <code>GIOCHI_USER</code> <strong>ou</strong> a pasta <code>giochi-user</code> na raiz. O formato pode ser exFAT, FAT32 ou ext4.</p>
 <h2 id="5-a-loja-quatro-programas-todos-no-pc">5. A loja: quatro programas, todos no PC</h2>
 <div class="tabela-rolavel"><table>
 <thead><tr><th>Nome</th><th>Tipo</th><th>O que faz</th></tr></thead>
@@ -929,27 +981,336 @@ app/pc/store/bin/giochi-store instalar --src dist/pacotes --aceitar-sideload</co
 <h3 id="5-7-itch-io">5.7 itch.io</h3>
 <p>O painel lê a <strong>sua</strong> biblioteca no itch.io (<code>/my-games</code>), filtra o que o console roda (<code>linux</code> + <code>arm64</code>) e converte o upload em <code>.giochi</code> <strong>sem <code>.sig</code></strong> (você é quem comprou; a Giochi não publicou aquele conteúdo). O que fica de fora aparece com o nome, não desaparece.</p>
 <p>Passo a passo: seção <strong>itch.io</strong> → colar a API key (ela é usada na requisição e não é guardada) → <strong>Ler coleções</strong> → <strong>importar &lt;arquivo&gt;</strong>. Depois o pacote aparece como <code>SIDELOAD</code> na lista e o envio pede confirmação.</p>
-<h2 id="6-conferir-o-que-esta-instalado">6. Conferir o que está instalado</h2>
+<h2 id="6-emuladores-retroarch-ppsspp-e-cores">6. Emuladores: RetroArch, PPSSPP e cores</h2>
+<p>Os emuladores que o Giochi suporta são <strong>de terceiros</strong> (GPL, MPL e uma licença não comercial) e por isso moram em <code>/user</code>, fora da imagem assinada. Quem <strong>baixa e instala</strong> é o PC — o painel, o <code>giochi-store</code> ou o <code>aparelho.sh</code>. O console <strong>não precisa de internet</strong> para receber os arquivos. Depois de instalados, eles aparecem na <strong>aba Apps</strong> do launcher, cada um com o seu ícone e o seu cartão, sem reiniciar.</p>
+<p>Tudo abaixo foi medido no <strong>X55</strong> em 20/12/2026, com a matriz nova de emuladores medida em 22/12/2026. Em outro aparelho, as mesmas telas e pastas existem; a rotação da tela é ajustada pelo sistema.</p>
+<h3 id="6-1-quais-emuladores-existem">6.1 Quais emuladores existem</h3>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>id</th><th>Nome no launcher</th><th>O que é</th><th>Licença</th><th>Precisa de</th></tr></thead>
+<tbody>
+<tr><td><code>retroarch</code></td><td><strong>RetroArch</strong></td><td>Frontend libretro (r5, <code>1.22.2-r5</code>) com menu RGUI e KMSDRM.</td><td>GPL-3.0</td><td>—</td></tr>
+<tr><td><code>ppsspp</code></td><td><strong>PPSSPP</strong></td><td>Emulador de PlayStation Portable com GLES2; lê <code>.iso</code> e <code>.cso</code>.</td><td>GPL-2.0-or-later</td><td>—</td></tr>
+<tr><td><code>n64</code></td><td><strong>Nintendo 64</strong></td><td>Core <code>parallel_n64_gles</code> para RetroArch.</td><td>GPL-2.0-or-later</td><td><code>retroarch</code></td></tr>
+<tr><td><code>nds</code></td><td><strong>Nintendo DS</strong></td><td>Core <code>melonDS</code> para RetroArch, com tela Top/Bottom e toque pelo stick direito.</td><td>GPL-3.0-or-later</td><td><code>retroarch</code></td></tr>
+<tr><td><code>nes</code></td><td><strong>NES</strong></td><td>Core <code>FCEUmm</code> para RetroArch.</td><td>GPL-2.0</td><td><code>retroarch</code></td></tr>
+<tr><td><code>gba</code></td><td><strong>Game Boy Advance</strong></td><td>Core <code>mGBA</code> para RetroArch (também Game Boy/Color).</td><td>MPL-2.0</td><td><code>retroarch</code></td></tr>
+<tr><td><code>megadrive</code></td><td><strong>Mega Drive</strong></td><td>Core <code>Genesis Plus GX</code> para RetroArch (também Master System).</td><td>Licença não comercial</td><td><code>retroarch</code></td></tr>
+<tr><td><code>dc</code></td><td><strong>Dreamcast</strong></td><td>Core <code>Flycast GLES3</code> próprio; BIOS opcional (usa o HLE <code>reios</code>).</td><td>GPL-2.0</td><td><code>retroarch</code></td></tr>
+<tr><td><code>scummvm</code></td><td><strong>ScummVM</strong></td><td>Core <code>ScummVM</code> para RetroArch; abre pasta de dados ou arquivo <code>.scummvm</code>.</td><td>GPL-3.0-or-later</td><td><code>retroarch</code> (r5)</td></tr>
+<tr><td><code>ps2</code></td><td><strong>PlayStation 2</strong></td><td>Core <code>LRPS2/PCSX2</code> para RetroArch; exige a <strong>BIOS do PS2</strong>.</td><td>GPL-3.0-or-later</td><td><code>retroarch</code> (r5) e BIOS</td></tr>
+<tr><td><code>3ds</code></td><td><strong>Nintendo 3DS</strong></td><td>Core <code>Azahar</code> para RetroArch em <strong>renderizador de software</strong> (não usa a GPU).</td><td>GPL-3.0</td><td><code>retroarch</code></td></tr>
+</tbody>
+</table></div>
+<p>Os cores <strong>não</strong> têm runtime próprio: todos rodam pelo RetroArch. Por isso o instalador recusa um core enquanto o <code>retroarch</code> não estiver instalado, e o launcher só mostra o cartão de um core quando acha os dois (o RetroArch e o arquivo <code>.so</code> do core em <code>/user/retroarch/cores</code>).</p>
+<p>Alguns emuladores <strong>não</strong> entram porque foram medidos e barrados no Giochi System: <strong>Vita3K</strong> (pede Vulkan ou OpenGL 4.4), <strong>Cemu</strong> (Vulkan/GL 4.5 e <code>libudev</code> ausente) e o <strong>Citra</strong> do buildbot (OpenGL de desktop 4.3). O Azahar, sucessor do Citra para 3DS, roda aqui porque existe em renderizador de software — é mais lento, mas funciona sem GPU.</p>
+<h3 id="6-2-como-instalar-os-emuladores">6.2 Como instalar os emuladores</h3>
+<p><strong>Pelo painel no PC (recomendado).</strong></p>
+<ol>
+<li><p>Abra o painel no PC (<code>app/pc/painel/bin/giochi-painel</code>) e conecte o console pelo cabo USB ou pela rede.</p></li>
+<li><p>Vá até a seção <strong>Console</strong> e encontre o bloco <strong>Emuladores</strong>.</p></li>
+<li><p>Cada item mostra <code>instalado</code> ou <code>não instalado</code>. Clique em <strong>Instalar no console</strong> no emulador desejado.</p></li>
+<li><p>Para os cores, instale primeiro o <strong>RetroArch</strong>. Depois instale <code>n64</code>, <code>nds</code>, <code>nes</code>, <code>gba</code>, <code>megadrive</code>, <code>dc</code>, <code>scummvm</code>, <code>ps2</code> ou <code>3ds</code> na ordem que quiser. O <code>ps2</code> pede a BIOS do PS2; o <code>3ds</code> é o core de software.</p></li>
+</ol>
+<p>O painel baixa no PC, confere o tamanho e o <code>sha256</code> do pacote e só então envia para <code>/user</code> no console. Se o console não responder, a tela diz o que faltou — não fica um botão mudo.</p>
+<p><strong>Pela linha de comando do PC.</strong> Dentro do repositório clonado do Giochi app:</p>
+<pre><code class="language-bash"># 1. confira se o console está visível e o que já está instalado
+bash scripts/aparelho.sh procurar
+bash scripts/aparelho.sh emuladores
+
+# 2. instale o RetroArch primeiro (os cores dependem dele)
+bash scripts/aparelho.sh emulador retroarch
+
+# 3. instale o PPSSPP, se quiser
+bash scripts/aparelho.sh emulador ppsspp
+
+# 4. instale os cores um a um
+bash scripts/aparelho.sh emulador n64
+bash scripts/aparelho.sh emulador nds
+bash scripts/aparelho.sh emulador nes
+bash scripts/aparelho.sh emulador gba
+bash scripts/aparelho.sh emulador megadrive
+bash scripts/aparelho.sh emulador dc
+bash scripts/aparelho.sh emulador scummvm
+bash scripts/aparelho.sh emulador ps2
+bash scripts/aparelho.sh emulador 3ds</code></pre>
+<p>Para atualizar o RetroArch r4 para o r5, rode o mesmo comando de instalação do <code>retroarch</code>; o pacote novo vai por cima e o <code>giochi-retro --instalar</code> troca o runtime <strong>e</strong> o cfg do sistema (com <code>video_context_driver = &quot;&quot;</code>).</p>
+<p>Cada comando:</p>
+<ul>
+<li><p>baixa o pacote <strong>no PC</strong> e confere o <code>sha256</code> antes de enviar;</p></li>
+<li><p>envia para <code>/user/.emuladores</code> e chama o instalador do sistema (<code>giochi-retro --instalar</code>, <code>giochi-psp --instalar</code>) ou extrai o core em <code>/user/retroarch/cores</code> (os pacotes <code>dc</code> e <code>3ds</code> já trazem <code>retroarch/cores/</code>);</p></li>
+<li><p>apaga o pacote temporário do console no fim;</p></li>
+<li><p>confere o marcador de instalação (<code>/user/retroarch/bin/retroarch</code>, <code>/user/ppsspp/bin/PPSSPPSDL</code> ou o <code>.so</code> do core);</p></li>
+<li><p>no <code>ps2</code>, roda <code>giochi-ps2 --instalar</code> depois da extração: ele confirma o core e imprime as instruções da BIOS do PS2.</p></li>
+</ul>
+<p>Os cores novos usam os wrappers do Giochi System (<code>giochi-dc</code>, <code>giochi-scummvm</code>, <code>giochi-ps2</code>, <code>giochi-3ds</code>). Numa imagem anterior a 22/12/2026 esses wrappers não existem e o <code>aparelho.sh</code> recusa antes de enviar qualquer byte — atualize a imagem do console.</p>
+<p>Para usar um pacote já baixado, sem internet no PC:</p>
+<pre><code class="language-bash">bash scripts/aparelho.sh emulador ppsspp --arquivo ppsspp-2.0.1-aarch64-r1.tar.gz</code></pre>
+<p>Para listar o catálogo e baixar um pacote sem console conectado:</p>
+<pre><code class="language-bash">app/pc/store/bin/giochi-store emuladores --listar
+app/pc/store/bin/giochi-store emuladores --id retroarch --destino /tmp/pacotes</code></pre>
+<p><strong>Pelo cartão, sem SSH.</strong> Também dá para instalar levando o cartão SD ao PC. Monte a partição de dados (<code>GIOCHI_USER</code>, a p3) e extraia nela o layout do aparelho:</p>
+<pre><code class="language-bash">app/pc/store/bin/giochi-store emuladores --id retroarch \
+  --ponto /media/&lt;você&gt;/GIOCHI_USER
+app/pc/store/bin/giochi-store emuladores --id n64 \
+  --ponto /media/&lt;você&gt;/GIOCHI_USER</code></pre>
+<p>Devolva o cartão ao aparelho: o launcher vê os emuladores na abertura e cria os cartões na aba Apps, e o script de cada cartão reaplica o mapa do controle antes de abrir. O <code>--ponto</code> é o contrapeso do <code>aparelho.sh emulador</code> (que usa SSH); o pacote passa pela mesma conferência de tamanho e <code>sha256</code>.</p>
+<p><strong>O que o instalador verifica.</strong> O <code>aparelho.sh emulador</code> <strong>recusa</strong> antes de mover qualquer byte quando:</p>
+<ul>
+<li><p><code>/user</code> não é uma partição montada (instalar no rootfs perderia tudo ao regravar a imagem);</p></li>
+<li><p>falta uma dependência (um core sem o <code>retroarch</code>);</p></li>
+<li><p>o aparelho não tem a ferramenta do sistema que faz a instalação (<code>giochi-retro</code>, <code>giochi-psp</code>, <code>giochi-ds</code>, <code>giochi-dc</code>, <code>giochi-scummvm</code>, <code>giochi-ps2</code> ou <code>giochi-3ds</code>) — imagens antigas demais para o emulador;</p></li>
+<li><p>não há espaço livre em <code>/user</code> (o ScummVM descompactado tem cerca de 150 MB);</p></li>
+<li><p>o <code>sha256</code> do pacote não confere com o catálogo.</p></li>
+</ul>
+<h3 id="6-3-onde-os-emuladores-aparecem-no-launcher">6.3 Onde os emuladores aparecem no launcher</h3>
+<p>Depois que a instalação termina, o launcher <strong>cria os cartões sozinho</strong> em <code>/user/apps/&lt;id&gt;/</code> e mostra cada emulador como um ícone na aba <strong>Apps</strong>:</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>id</th><th>Título no cartão</th><th>Ícone</th></tr></thead>
+<tbody>
+<tr><td><code>retroarch</code></td><td>RetroArch</td><td>letra <strong>R</strong> com anéis laranja</td></tr>
+<tr><td><code>ppsspp</code></td><td>PPSSPP</td><td>portátil azul com a tela <strong>PSP</strong></td></tr>
+<tr><td><code>n64</code></td><td>Nintendo 64</td><td><strong>N64</strong> com faixas coloridas</td></tr>
+<tr><td><code>nds</code></td><td>Nintendo DS</td><td>duas telas empilhadas turquesa/azul</td></tr>
+<tr><td><code>nes</code></td><td>NES</td><td>controle cinza e vermelho com <strong>NES</strong></td></tr>
+<tr><td><code>gba</code></td><td>Game Boy Advance</td><td>portátil roxo com a tela <strong>GBA</strong></td></tr>
+<tr><td><code>megadrive</code></td><td>Mega Drive</td><td><strong>16 BIT</strong> em azul, amarelo e vermelho</td></tr>
+<tr><td><code>dc</code></td><td>Dreamcast</td><td>espiral laranja com <strong>DC</strong></td></tr>
+<tr><td><code>scummvm</code></td><td>ScummVM</td><td>janela de aventura verde-azul com <strong>SCUMMVM</strong></td></tr>
+<tr><td><code>ps2</code></td><td>PlayStation 2</td><td>faixas azuis com <strong>PS2</strong> e console estilizado</td></tr>
+<tr><td><code>3ds</code></td><td>Nintendo 3DS</td><td>duas telas empilhadas com <strong>3DS</strong></td></tr>
+</tbody>
+</table></div>
+<p>O launcher revisa o disco a cada <strong>2 segundos</strong>: se o emulador for instalado com ele aberto, o cartão aparece na hora, sem reiniciar. O log do launcher confirma o que entrou (<code>catálogo: entrou o app «retroarch»</code>).</p>
+<p>Para abrir:</p>
+<ol>
+<li><p>Pressione <strong>L1</strong> ou <strong>R1</strong> até chegar à aba <strong>Apps</strong>.</p></li>
+<li><p>Use o direcional para destacar o ícone do emulador.</p></li>
+<li><p>Pressione <strong>A</strong>.</p></li>
+</ol>
+<p>Cada cartão tem um script próprio, que já prepara o ambiente do aparelho:</p>
+<ul>
+<li><p><strong>RetroArch</strong> e os <strong>cores do RetroArch</strong> abrem com o driver <code>gl</code> + <code>gl_sdl</code>, que usa o SDL2 e respeita a rotação da tela do X55; o cfg base do pacote (<code>/user/retroarch/bin/retroarch.cfg</code>, no r5 com <code>video_context_driver = &quot;&quot;</code>) é mantido e recebe um overlay do cartão (driver de vídeo e contexto);</p></li>
+<li><p>os cores abrem o RetroArch já com o core carregado (<code>-L</code>), prontos para carregar uma ROM pelo menu;</p></li>
+<li><p><strong>PPSSPP</strong> abre o menu com <code>HOME=/user/ppsspp</code>, roda de dentro de <code>/user/ppsspp</code> (para achar os assets e não abrir sem texto), carrega o SDL3 de <code>/user/ppsspp/lib</code> e aplica a rotação lida de <code>/etc/giochi/rotacao</code>;</p></li>
+<li><p><strong>Dreamcast, ScummVM, PlayStation 2 e Nintendo 3DS</strong> são cores libretro como os outros: abrem o RetroArch com <code>-L</code> no <code>.so</code> do core e o mesmo overlay <code>gl</code></p>
+<ul>
+<li><p><code>gl_sdl</code>. O core de 3DS (Azahar) desenha em <strong>software</strong> — o RetroArch</p></li>
+</ul>
+<p>continua usando o SDL2 para apresentar e girar o quadro;</p></li>
+<li><p>antes de abrir, o script pede ao wrapper do sistema para reaplicar o mapa do controle (<code>giochi-retro --controle</code> ou <code>giochi-psp --controle</code>), então o <code>Giochi Gamepad</code> já chega mapeado.</p></li>
+</ul>
+<p>Os cartões gerados levam a marca <code>.giochi-emulador</code>. Se o emulador for removido de <code>/user</code>, o launcher apaga o cartão correspondente na próxima revisão; ele nunca mexe em pastas de <code>/user/apps</code> que não tenham essa marca.</p>
+<p><strong>Conferir sem abrir a interface:</strong></p>
+<pre><code class="language-bash">bash scripts/aparelho.sh emuladores               # catálogo + o que está no console
+bash scripts/aparelho.sh diagnostico              # estado geral do aparelho</code></pre>
+<p>Pelo SSH, dá para pedir ao launcher que sincronize e saia, sem subir a tela:</p>
+<pre><code class="language-bash">/opt/giochi/apps/launcher/bin/giochi-launcher --sincronizar-emuladores</code></pre>
+<p>A saída mostra quantos emuladores foram encontrados, quantos cartões foram criados/atualizados e as pastas sincronizadas. O mesmo comando existe no Star Dust.</p>
+<h3 id="6-4-onde-colocar-as-roms-jogos">6.4 Onde colocar as ROMs (jogos)</h3>
+<p>O console não baixa jogos: você copia os arquivos para <code>/user</code>, pelo cabo USB (SSH) ou pelo cartão SD. As pastas recomendadas são:</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Emulador</th><th>Formatos comuns</th><th>Onde colocar</th></tr></thead>
+<tbody>
+<tr><td>PPSSPP</td><td><code>.iso</code>, <code>.cso</code></td><td><code>/user/ppsspp/jogos/</code></td></tr>
+<tr><td>Nintendo DS</td><td><code>.nds</code></td><td><code>/user/roms/ds/</code> ou <code>/user/games/</code></td></tr>
+<tr><td>NES</td><td><code>.nes</code></td><td><code>/user/roms/nes/</code></td></tr>
+<tr><td>Game Boy Advance</td><td><code>.gba</code>, <code>.gb</code>, <code>.gbc</code></td><td><code>/user/roms/gba/</code></td></tr>
+<tr><td>Mega Drive</td><td><code>.md</code>, <code>.gen</code>, <code>.bin</code>, <code>.sms</code></td><td><code>/user/roms/megadrive/</code></td></tr>
+<tr><td>Nintendo 64</td><td><code>.n64</code>, <code>.z64</code>, <code>.v64</code></td><td><code>/user/roms/n64/</code></td></tr>
+<tr><td>Dreamcast</td><td><code>.gdi</code> (com os <code>.bin</code> ao lado), <code>.cue</code>, <code>.chd</code>, <code>.cdi</code>, <code>.m3u</code></td><td><code>/user/games/</code> ou <code>/user/roms/dreamcast/</code></td></tr>
+<tr><td>ScummVM</td><td>pasta com os dados do jogo, ou um arquivo <code>.scummvm</code></td><td><code>/user/games/</code> ou <code>/user/roms/scummvm/</code></td></tr>
+<tr><td>PlayStation 2</td><td><code>.iso</code>, <code>.chd</code>, <code>.m3u</code>, <code>.cue</code>, <code>.img</code>, <code>.elf</code></td><td><code>/user/games/</code> ou <code>/user/roms/ps2/</code></td></tr>
+<tr><td>Nintendo 3DS</td><td><code>.3ds</code>, <code>.cia</code>, <code>.cci</code>, <code>.app</code>, <code>.3dsx</code></td><td><code>/user/games/</code> ou <code>/user/roms/3ds/</code></td></tr>
+</tbody>
+</table></div>
+<p>As pastas de <code>/user/roms/</code> não existem de fábrica: crie apenas a do sistema que vai usar, por exemplo:</p>
+<pre><code class="language-bash">ssh root@10.55.0.2 &#39;mkdir -p /user/roms/nes /user/ppsspp/jogos /user/roms/ds /user/roms/ps2&#39;
+scp meu-jogo.nes root@10.55.0.2:/user/roms/nes/
+scp jogo.iso root@10.55.0.2:/user/ppsspp/jogos/
+scp jogo-ps2.iso root@10.55.0.2:/user/roms/ps2/</code></pre>
+<p>Os wrappers procuram jogos tanto em <code>/user/games</code> quanto nas pastas de <code>/user/roms/</code>: <code>giochi-dc --jogos</code>, <code>giochi-scummvm --jogos</code>, <code>giochi-ps2 --jogos</code> e <code>giochi-3ds --jogos</code> mostram a lista numerada encontrada. No Dreamcast, um <code>.gdi</code> precisa dos arquivos <code>.bin</code> (trilhas) na mesma pasta; no ScummVM, a &quot;ROM&quot; é a pasta com os dados do jogo (por exemplo <code>/user/games/bass</code>) ou o arquivo <code>.scummvm</code>.</p>
+<p>Dentro do RetroArch, use <strong>Load Content</strong> no menu para navegar até a pasta onde a ROM foi copiada. O menu do RetroArch não usa uma pasta fixa de conteúdo; ele abre o navegador de arquivos a partir do sistema de arquivos. A pasta <code>/roms</code> é um atalho (symlink) para <code>/user</code>, então <code>/roms/roms/nes/</code> e <code>/user/roms/nes/</code> são o mesmo lugar visto de dois jeitos.</p>
+<h3 id="6-5-abrir-um-jogo-direto-pelo-terminal-do-pc">6.5 Abrir um jogo direto pelo terminal do PC</h3>
+<p>Quando o console está acessível por SSH, dá para abrir um jogo específico sem passar pelo menu:</p>
+<pre><code class="language-bash"># RetroArch com um core: o que vem depois de `--` vai para o RetroArch
+ssh root@10.55.0.2 \
+  &#39;giochi-retro --rodar /user/retroarch/cores/fceumm_libretro.so -- /user/roms/nes/meu-jogo.nes&#39;
+
+# Nintendo DS: o giochi-ds acha o core e as opções do melonDS
+ssh root@10.55.0.2 &#39;giochi-ds --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-ds --rodar /user/roms/ds/meu-jogo.nds&#39;
+
+# PPSSPP: lista numerada e abre pelo número ou pelo caminho
+ssh root@10.55.0.2 &#39;giochi-psp --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-psp --rodar /user/ppsspp/jogos/jogo.iso&#39;
+
+# Dreamcast (Flycast GLES3)
+ssh root@10.55.0.2 &#39;giochi-dc --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-dc --rodar 1&#39;
+
+# ScummVM
+ssh root@10.55.0.2 &#39;giochi-scummvm --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-scummvm --rodar &quot;/user/games/bass&quot;&#39;
+
+# PlayStation 2 (exige a BIOS em /user/retroarch/.config/retroarch/system/pcsx2/bios)
+ssh root@10.55.0.2 &#39;giochi-ps2 --status&#39;
+ssh root@10.55.0.2 &#39;giochi-ps2 --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-ps2 --rodar /user/roms/ps2/jogo.iso&#39;
+
+# Nintendo 3DS (Azahar em software)
+ssh root@10.55.0.2 &#39;giochi-3ds --jogos&#39;
+ssh root@10.55.0.2 &#39;giochi-3ds --rodar 1&#39;</code></pre>
+<p>Os wrappers dos cores novos delegam o <code>--rodar</code> ao <code>giochi-retro --rodar</code>: o DRM exclusivo, o log e o mapa do controle ficam num lugar só. <code>--rodar</code> aceita o número da lista do <code>--jogos</code> ou o caminho completo do arquivo/pasta.</p>
+<p>Duas exigências que não vêm no pacote:</p>
+<ul>
+<li><p><strong>PlayStation 2</strong>: a BIOS é dump do seu próprio console (conteúdo da Sony) e deve ser copiada para <code>/user/retroarch/.config/retroarch/system/pcsx2/bios</code>. Sem ela o core para em <code>Could not find any valid PS2 BIOS File</code>, e o <code>giochi-ps2 --jogos</code>/<code>--rodar</code> avisa antes de abrir;</p></li>
+<li><p><strong>Dreamcast</strong>: a BIOS é opcional; sem ela o Flycast usa o HLE <code>reios</code> (foi assim que o Crazy Taxi 2 abriu no X55). Com BIOS, o caminho é <code>/user/retroarch/.config/retroarch/system/dc/</code> (<code>dc_boot.bin</code>, <code>dc_flash.bin</code>).</p></li>
+</ul>
+<p>O <strong>3DS</strong> é o caso especial de desempenho: o core Azahar que o Giochi entrega foi compilado com <strong>renderizador de software</strong> (<code>ENABLE_SOFTWARE_RENDERER=ON</code>, sem OpenGL/Vulkan). Ele não usa a GPU do aparelho — homebrew e jogos 2D são o alvo; jogos 3D ficam lentos.</p>
+<p>Antes de abrir um jogo pelo launcher, feche o que estiver aberto: o DRM da tela é exclusivo, e dois emuladores ao mesmo tempo disputam <code>/dev/dri/card0</code>. O launcher já solta o DRM antes de lançar um app, e o supervisor do Giochi devolve a interface quando o app sai.</p>
+<h3 id="6-6-controles">6.6 Controles</h3>
+<p>O console publica o <em>Giochi Gamepad</em> como controle virtual; o sistema já escreve o mapeamento do RetroArch e do PPSSPP quando instala os emuladores.</p>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Situação</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Abrir o menu de pausa do PPSSPP</td><td><strong>Select + Start</strong> (o combo <code>Pause</code> do <code>controls.ini</code>)</td></tr>
+<tr><td>Sair do PPSSPP pelo controle</td><td><strong>Select + Start</strong> (o <code>Exit App</code> do PPSSPP também usa o combo)</td></tr>
+<tr><td>Sair de um jogo travado</td><td>Segure <strong>Start + B</strong> por 1,5 s: o launcher mata o filho</td></tr>
+<tr><td>Dormir ou acordar</td><td>Toque em <strong>Power</strong> (ou o botão de energia)</td></tr>
+<tr><td>Volume</td><td>Botões de volume continuam controlando o mixer real</td></tr>
+</tbody>
+</table></div>
+<p>Se um botão parecer trocado no RetroArch, no PPSSPP ou num dos cores novos, rode no console:</p>
+<pre><code class="language-bash">giochi-retro --controle
+giochi-psp --controle</code></pre>
+<p>Isso reescreve o mapa do controle para o índice atual do pad virtual. Os cartões fazem isso automaticamente antes de abrir, mas os comandos servem para conferir ou corrigir sem abrir a interface. Os wrappers <code>giochi-dc</code>, <code>giochi-scummvm</code>, <code>giochi-ps2</code> e <code>giochi-3ds</code> delegam ao <code>giochi-retro</code>, então o mesmo <code>giochi-retro --controle</code> vale para eles.</p>
+<h3 id="6-7-configuracao-saves-e-logs">6.7 Configuração, saves e logs</h3>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>O que</th><th>Onde</th></tr></thead>
+<tbody>
+<tr><td>Runtime do RetroArch</td><td><code>/user/retroarch/bin/retroarch</code></td></tr>
+<tr><td>Config do RetroArch</td><td><code>/user/retroarch/bin/retroarch.cfg</code></td></tr>
+<tr><td>Cores libretro</td><td><code>/user/retroarch/cores/*.so</code></td></tr>
+<tr><td>Configuração do usuário (RetroArch)</td><td><code>/user/retroarch/.config/retroarch/</code></td></tr>
+<tr><td>Saves do RetroArch</td><td>junto das ROMs e em <code>/user/retroarch/.config/retroarch/</code></td></tr>
+<tr><td>BIOS do Dreamcast (opcional)</td><td><code>/user/retroarch/.config/retroarch/system/dc/dc_boot.bin</code></td></tr>
+<tr><td>BIOS do PlayStation 2 (obrigatória)</td><td><code>/user/retroarch/.config/retroarch/system/pcsx2/bios/</code></td></tr>
+<tr><td>Dados do Nintendo 3DS (Azahar)</td><td><code>/user/retroarch/.config/retroarch/saves/Azahar/Azahar/</code></td></tr>
+<tr><td>Runtime do PPSSPP</td><td><code>/user/ppsspp/bin/PPSSPPSDL</code></td></tr>
+<tr><td>Jogos do PPSSPP</td><td><code>/user/ppsspp/jogos/</code></td></tr>
+<tr><td>Config/saves do PPSSPP</td><td><code>/user/ppsspp/.config/ppsspp/</code></td></tr>
+<tr><td>Config do melonDS (<code>giochi-ds</code>)</td><td><code>/user/retroarch/.config/retroarch/config/melonDS/melonDS.opt</code></td></tr>
+<tr><td>Log do RetroArch (também dos cores dc/scummvm/ps2/3ds)</td><td><code>/user/.giochi/retroarch.log</code></td></tr>
+<tr><td>Log do PPSSPP</td><td><code>/user/.giochi/ppsspp.log</code></td></tr>
+<tr><td>Cartões criados pelo launcher</td><td><code>/user/apps/&lt;id&gt;/</code> (marca <code>.giochi-emulador</code>)</td></tr>
+</tbody>
+</table></div>
+<p>Tudo o que é configurável fica em <code>/user</code>, que é a partição de dados e sobrevive quando a imagem do sistema não é regravada por cima. Nada foi parar em <code>/root</code>.</p>
+<h3 id="6-8-atualizar-remover-e-conferir">6.8 Atualizar, remover e conferir</h3>
+<p><strong>Conferir o estado.</strong></p>
+<pre><code class="language-bash">bash scripts/aparelho.sh emuladores     # catálogo do PC + marcadores no console
+ssh root@10.55.0.2 &#39;giochi-retro --status&#39;
+ssh root@10.55.0.2 &#39;giochi-psp --status&#39;
+ssh root@10.55.0.2 &#39;giochi-ds --status&#39;
+ssh root@10.55.0.2 &#39;giochi-dc --status&#39;
+ssh root@10.55.0.2 &#39;giochi-scummvm --status&#39;
+ssh root@10.55.0.2 &#39;giochi-ps2 --status&#39;
+ssh root@10.55.0.2 &#39;giochi-3ds --status&#39;</code></pre>
+<p>O <code>--status</code> de cada wrapper verifica o binário, as dependências, o controle e, no caso do RetroArch, o driver de vídeo e o Core Downloader. Os wrappers novos também dizem o que falta: o <code>giochi-ps2 --status</code> acusa a BIOS ausente, o <code>giochi-dc --status</code> avisa se há o <code>flycast_libretro.so</code> do buildbot (que não roda aqui), o <code>giochi-3ds --status</code> avisa se há um <code>citra_libretro.so</code> no lugar do Azahar e lembra que o renderizador é de software.</p>
+<p>Se o <code>giochi-retro --status</code> acusar cfg sem <code>video_context_driver = &quot;&quot;</code> (o efeito do <code>gl_sdl</code> herdado que quebra o <code>glcore</code> do ScummVM), rode <code>giochi-retro --cores</code>: ele escreve a linha vazia e conserta sem reinstalar o runtime. O caminho definitivo é o RetroArch <strong>r5</strong>.</p>
+<p><strong>Atualizar um emulador.</strong> Rode o mesmo comando de instalação de novo (<code>aparelho.sh emulador &lt;id&gt;</code>). Ele baixa o pacote atual do catálogo, confere o <code>sha256</code>, instala por cima e o launcher atualiza o cartão na próxima revisão. Se o arquivo já estiver igual, a sincronização do cartão não reescreve nada.</p>
+<p>Para atualizar o RetroArch, rode <code>aparelho.sh emulador retroarch</code>: o catálogo aponta para o <strong>r5</strong> e o <code>giochi-retro --instalar</code> substitui o runtime e o cfg. Os cores novos (Flycast GLES3, ScummVM, PCSX2 e Azahar) foram fixados nos hashes da release <code>emuladores-1</code> em 22/12/2026; se um core do buildbot mudar de noite no upstream, o pacote da Giochi continua o mesmo que foi medido.</p>
+<p><strong>Remover.</strong> Remova a pasta do runtime e depois peça ao launcher para sincronizar (ou reinicie o console):</p>
+<pre><code class="language-bash">ssh root@10.55.0.2 &#39;rm -rf /user/retroarch&#39;
+# o cartão do RetroArch e o de todos os cores saem na próxima revisão (2 s)
+# para remover só um core:
+ssh root@10.55.0.2 &#39;rm -f /user/retroarch/cores/mgba_libretro.so&#39;
+ssh root@10.55.0.2 &#39;rm -f /user/retroarch/cores/flycast_gles_libretro.so&#39;
+ssh root@10.55.0.2 &#39;rm -f /user/retroarch/cores/scummvm_libretro.so&#39;
+ssh root@10.55.0.2 &#39;rm -f /user/retroarch/cores/pcsx2_libretro.so&#39;
+ssh root@10.55.0.2 &#39;rm -f /user/retroarch/cores/azahar_libretro.so&#39;</code></pre>
+<p>O launcher apaga somente os cartões que ele mesmo criou (os que têm <code>.giochi-emulador</code>), não pastas de jogos ou apps instalados por outros meios.</p>
+<h3 id="6-9-problemas-comuns-de-emulador">6.9 Problemas comuns de emulador</h3>
+<div class="tabela-rolavel"><table>
+<thead><tr><th>Sintoma</th><th>O que provavelmente é</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Instalei e o ícone não aparece na aba Apps</td><td>O launcher ainda não revisou o disco (espera até 2 s) ou a instalação falhou no meio</td><td>Rode <code>bash scripts/aparelho.sh emuladores</code> e depois <code>giochi-launcher --sincronizar-emuladores</code> (§6.3)</td></tr>
+<tr><td>O cartão aparece, mas não abre</td><td>O runtime foi apagado ou está sem <code>+x</code> / sem ELF aarch64</td><td>Rode <code>giochi-retro --status</code> ou <code>giochi-psp --status</code> e reinstale com <code>aparelho.sh emulador &lt;id&gt;</code></td></tr>
+<tr><td>Tela preta ou &quot;Error when switching mode&quot;</td><td>Outro processo está segurando <code>/dev/dri/card0</code> (emulador órfão de execução anterior)</td><td>Feche o jogo pelo launcher ou <code>kill &lt;pid&gt;</code> do processo indicado no log; o DRM é exclusivo</td></tr>
+<tr><td>Menu do RetroArch em pé/vertical no X55</td><td>O cartão não usou o overlay <code>gl</code> + <code>gl_sdl</code></td><td>Reinstale o cartão rodando <code>--sincronizar-emuladores</code>; o overlay fica em <code>/user/apps/retroarch/emulador.cfg</code></td></tr>
+<tr><td>Jogo abre sem controle</td><td>O mapa do controle ficou para trás (mudou o índice do pad)</td><td><code>giochi-retro --controle</code> ou <code>giochi-psp --controle</code>; abra de novo pelo cartão</td></tr>
+<tr><td>Botão A e B trocados</td><td>O SDL montou o mapa automático em vez do mapa do projeto</td><td>Confira <code>/etc/giochi/gamecontrollerdb.txt</code> e rode o <code>--controle</code> do wrapper</td></tr>
+<tr><td>PPSSPP sem texto ou &quot;Failed to load font_atlas&quot;</td><td>O PPSSPP foi aberto fora de <code>/user/ppsspp</code></td><td>Abra pelo cartão do launcher (o script faz <code>cd /user/ppsspp</code>)</td></tr>
+<tr><td>Core de NDS não abre</td><td>Falta o <code>retroarch</code> ou o <code>melonDS</code> não foi configurado</td><td>Instale o <code>retroarch</code>, depois <code>aparelho.sh emulador nds</code>; rode <code>giochi-ds --status</code></td></tr>
+<tr><td>Core de NDS não responde ao toque</td><td>O modo de toque do melonDS não é <code>Joystick</code></td><td><code>giochi-ds --touch Joystick</code> (stick direito move o cursor, R3 toca)</td></tr>
+<tr><td>PS2 para em <code>Could not find any valid PS2 BIOS File</code></td><td>A BIOS do PS2 não está em <code>/user/retroarch/.config/retroarch/system/pcsx2/bios</code> (não vem na imagem nem no pacote)</td><td>Copie um dump legal do seu PS2 (ex.: <code>SCPH-*.bin</code>) para essa pasta; <code>giochi-ps2 --status</code> diz se a BIOS está presente</td></tr>
+<tr><td>PS2 carrega o core mas cai no software</td><td>RetroArch r4 não aceita o contexto OpenGL ES 3.1 do LRPS2</td><td>Instale o RetroArch <strong>r5</strong>: <code>aparelho.sh emulador retroarch</code>; confira com <code>giochi-retro --status</code></td></tr>
+<tr><td>ScummVM morre com <code>GLSL 0.00 is not supported</code></td><td><code>video_context_driver = &quot;gl_sdl&quot;</code> herdado do cfg do usuário vazou para o <code>glcore</code></td><td>Instale o RetroArch r5 (cfg do sistema com <code>video_context_driver = &quot;&quot;</code>) ou rode <code>giochi-retro --cores</code>; no cartão do launcher o overlay <code>gl</code> + <code>gl_sdl</code> próprio já vence</td></tr>
+<tr><td>Dreamcast não abre com o core do buildbot</td><td>O <code>flycast_libretro.so</code> do buildbot pede GL de desktop e <code>libgomp.so.1</code>, que a imagem não tem</td><td>Remova o core do buildbot e use o pacote GLES3: <code>aparelho.sh emulador dc</code>; o marcador correto é <code>retroarch/cores/flycast_gles_libretro.so</code></td></tr>
+<tr><td>Dreamcast mostra <code>Unable to find bios ... Exiting...</code> no log e continua</td><td>É o <code>msgboxf</code> do Flycast; sem BIOS ele segue para o HLE <code>reios</code></td><td>Não é fatal — se o jogo abrir, ignore; para usar BIOS, ponha <code>dc_boot.bin</code>/<code>dc_flash.bin</code> em <code>/user/retroarch/.config/retroarch/system/dc/</code></td></tr>
+<tr><td>Core de 3DS não abre ou falta <code>giochi-3ds</code></td><td>O pacote precisa do core Azahar (<code>azahar_libretro.so</code>), não do <code>citra_libretro.so</code> do buildbot</td><td><code>aparelho.sh emulador 3ds</code>; <code>giochi-3ds --status</code> avisa se houver <code>citra</code> no lugar e confirma o renderizador de software</td></tr>
+<tr><td>Jogo de 3DS lento (3D ou comercial)</td><td>O Azahar roda em <strong>software</strong> (sem GPU): homebrew e jogos 2D são o alvo; jogos 3D ficam abaixo do jogável</td><td>Não há ajuste de GPU para este core nesta imagem; é o custo do renderizador de software no RK3566</td></tr>
+<tr><td><code>aparelho.sh emulador dc</code>/<code>scummvm</code>/<code>ps2</code>/<code>3ds</code> diz que falta <code>giochi-dc</code> (ou outro)</td><td>A imagem do console é anterior a 22/12/2026 e não tem os wrappers novos</td><td>Atualize a imagem do console; o <code>aparelho.sh</code> recusa antes de enviar arquivos</td></tr>
+<tr><td>Core instalado com 0 byte ou <code>NÃO é ELF64 aarch64</code></td><td>Download interrompido ou arquivo errado no lugar do <code>.so</code></td><td>Rode de novo <code>aparelho.sh emulador &lt;id&gt;</code>; o <code>--status</code> do wrapper acusa o arquivo inválido e reinstala</td></tr>
+<tr><td><code>aparelho.sh emulador</code> recusa &quot;não é uma partição montada&quot;</td><td><code>/user</code> não subiu</td><td>Ligue o console normalmente ou rode <code>/etc/init.d/S20userdata start</code> por SSH</td></tr>
+<tr><td>Falta uma ferramenta do sistema</td><td>A imagem é anterior a 03/12/2026</td><td>Atualize a imagem do console; o emulador depende de <code>giochi-retro</code>/<code>giochi-psp</code>/<code>giochi-ds</code> em <code>/usr/bin</code></td></tr>
+<tr><td>Erro de SHA-256 ao baixar</td><td>O pacote baixado está corrompido ou o catálogo mudou</td><td>Tente de novo com <code>aparelho.sh emulador &lt;id&gt;</code>; não instale ignorando o erro</td></tr>
+</tbody>
+</table></div>
+<h3 id="6-10-o-que-foi-medido-e-o-que-ainda-nao-foi">6.10 O que foi medido — e o que ainda não foi</h3>
+<p>Testado no X55 em 20/12/2026:</p>
+<ul>
+<li><p>instalação dos sete itens originais pelo PC, com <code>sha256</code> conferido: <code>retroarch</code>, <code>ppsspp</code>, <code>n64</code>, <code>nds</code>, <code>nes</code>, <code>gba</code> e <code>megadrive</code>;</p></li>
+<li><p><code>giochi-retro --status</code>, <code>giochi-psp --status</code> e <code>giochi-ds --status</code> com estado pronto;</p></li>
+<li><p>os cartões com ícone na aba Apps, abertos pelo launcher, e o launcher descobrindo os emuladores nos 2 s seguintes à instalação;</p></li>
+<li><p>a gravação dos cartões em <code>/user/apps</code> com <code>metadata.json</code>, <code>capa.png</code>, script de entrada executável e marca <code>.giochi-emulador</code>.</p></li>
+</ul>
+<p>Matriz nova, medida no X55 em 22/12/2026 pelo Giochi System (detalhe em <code>GIOCHI-SYSTEM/docs/emuladores.md</code>):</p>
+<ul>
+<li><p><strong>Azahar (3DS)</strong> — o core de software desenhou o homebrew 3DShell a 400×480; o throughput no Cortex-A55 no renderizador de software foi de <strong>13,7–14,5 fps</strong>. Um jogo comercial/3D fica abaixo disso;</p></li>
+<li><p><strong>Flycast GLES3 (Dreamcast)</strong> — abriu o Crazy Taxi 2 (<code>.gdi</code>) pelo <code>giochi-dc --rodar</code>, pediu contexto OpenGL ES 3.1, caiu no HLE <code>reios</code> e desenhou a 720×540 (4:3) no buffer retrato 720×1280;</p></li>
+<li><p><strong>ScummVM</strong> — abriu <code>/user/games/bass</code> (Beneath a Steel Sky), escolheu o jogo e seguiu no renderizador de software, a 1280×720;</p></li>
+<li><p><strong>PCSX2/LRPS2</strong> — core de 11 MB instalado, <code>giochi-ps2 --status</code> OK e BIOS ausente (como esperado); o core carrega e para na falta da BIOS;</p></li>
+<li><p><strong>RetroArch r5</strong> — <code>--enable-opengles3_1</code> e <code>video_context_driver = &quot;&quot;</code> no cfg do sistema; os cores novos foram instalados por <code>giochi-retro --instalar-core</code> e o r5 por <code>giochi-retro --instalar</code>.</p></li>
+</ul>
+<p>Ainda <strong>não</strong> foi medido com o aparelho na mão:</p>
+<ul>
+<li><p>PS2 com BIOS e um jogo rodando: faltou a BIOS e as extensões GLES que o LRPS2 exige (<code>GL_EXT_shader_io_blocks</code>, <code>glDrawElementsBaseVertex</code>) não foram lidas no panfrost;</p></li>
+<li><p>Flycast com um jogo indo até o menu/partida; só o boot do REIOS com o Crazy Taxi 2 foi medido;</p></li>
+<li><p>Azahar com jogo comercial ou 3D (o número é do 3DShell, homebrew 2D);</p></li>
+<li><p>jogar uma ROM de NES, GBA, Mega Drive e N64 do começo ao fim pelo cartão;</p></li>
+<li><p>N64 com jogo 3D — o core está instalado, mas o desempenho não foi medido;</p></li>
+<li><p>um jogo de PSP aberto pelo <strong>cartão</strong> (o menu abre; o jogo pelo comando <code>giochi-psp --rodar</code> foi o que se testou antes);</p></li>
+<li><p>modo DSi do melonDS e save state/save de cartucho num ciclo completo;</p></li>
+<li><p>outros aparelhos além do X55.</p></li>
+</ul>
+<p>Os emuladores e os cores não são obra da Giochi e não vão para a imagem assinada; o que o sistema faz é baixá-los pelo PC, conferir integridade, instalar em <code>/user</code> e materializar o cartão com crédito no <code>metadata.json</code> e no próprio script.</p>
+<h2 id="7-conferir-o-que-esta-instalado">7. Conferir o que está instalado</h2>
 <ul>
 <li><p><strong>No aparelho:</strong> abra o launcher. Jogos ficam na aba Jogos; apps na aba Apps. Ele relê o disco a cada 2 s, então o que você instalou aparece sem reiniciar. A tela vazia diz em <strong>quais pastas</strong> o launcher procurou.</p></li>
 <li><p><strong>Pelo PC, por SSH:</strong> <code>bash scripts/aparelho.sh diagnostico</code> mostra o catálogo detectado, as quatro raízes e o espaço de <code>/user</code>.</p></li>
 <li><p><strong>Pelo launcher, no terminal:</strong> <code>giochi-launcher --listar</code> imprime quantos app(s) o catálogo tem.</p></li>
 <li><p><strong>Pelo painel:</strong> a coluna <strong>no console</strong> distingue instalado de &quot;só arquivo&quot;.</p></li>
 </ul>
-<h3 id="6-1-remover-um-app-ou-jogo">6.1 Remover um app ou jogo</h3>
+<h3 id="7-1-remover-um-app-ou-jogo">7.1 Remover um app ou jogo</h3>
 <p>O que a loja instalou vive em <code>/user/apps/&lt;id&gt;</code> (app) ou <code>/user/games/&lt;id&gt;</code> (jogo). <strong>Apagar a pasta é desinstalar</strong>: o launcher varre as quatro raízes na abertura e monta a lista do que existe no disco, então não há registro para editar em outro lugar. Pelo PC:</p>
 <pre><code class="language-bash"># troque o caminho pelo do seu cartão montado
 rm -rf /media/&lt;você&gt;/GIOCHI_USER/apps/&lt;id&gt;</code></pre>
 <p>O que veio <strong>na imagem</strong> fica em <code>/opt/giochi</code>, que é somente leitura: para tirar um app embutido é preciso gravar outra imagem.</p>
-<h3 id="6-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">6.2 Atualizar o sistema (e o que a gravação apaga)</h3>
-<p>Ainda não há atualização pelo aparelho. Versão nova é imagem nova gravada no cartão — e gravar o <code>.img</code> <strong>apaga tudo</strong>, incluindo <code>/user</code>, onde estão os seus jogos, os apps da loja e as músicas.</p>
+<h3 id="7-2-atualizar-o-sistema-e-o-que-a-gravacao-apaga">7.2 Atualizar o sistema (e o que a gravação apaga)</h3>
+<p>Ainda não há atualização pelo aparelho. Versão nova é imagem nova gravada no cartão — e gravar o <code>.img</code> <strong>apaga tudo</strong>, inclusive a partição de dados <code>GIOCHI_USER</code> (a p3), onde estão os jogos, os apps da loja, as músicas, as ROMs e os emuladores. O <code>.img</code> traz a p3 vazia.</p>
 <p>Antes de regravar:</p>
 <pre><code class="language-bash"># do cartão para o PC — o que não vem na imagem
-cp -r /media/&lt;você&gt;/GIOCHI_USER/apps  ~/giochi-backup/
-cp -r /media/&lt;você&gt;/GIOCHI_USER/games ~/giochi-backup/
-cp -r /media/&lt;você&gt;/GIOCHI_USER/musica ~/giochi-backup/</code></pre>
-<p>Depois de regravar, devolva as pastas para o cartão — ou reinstale os <code>.giochi</code> pelo painel, que é o caminho que atualiza o catálogo de uma vez.</p>
-<h2 id="7-problemas-comuns">7. Problemas comuns</h2>
+cp -r /media/&lt;você&gt;/GIOCHI_USER/apps      ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/games     ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/musica    ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/roms      ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/retroarch ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/ppsspp    ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/config    ~/giochi-backup/
+cp -r /media/&lt;você&gt;/GIOCHI_USER/ports     ~/giochi-backup/</code></pre>
+<p>Depois de regravar, devolva as pastas para o cartão (ou reinstale os <code>.giochi</code> pelo painel e os emuladores com <code>aparelho.sh emulador &lt;id&gt;</code>). O primeiro boot volta a crescer a p3 até o tamanho do cartão.</p>
+<h2 id="8-problemas-comuns">8. Problemas comuns</h2>
 <div class="tabela-rolavel"><table>
 <thead><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr></thead>
 <tbody>
@@ -963,7 +1324,8 @@ cp -r /media/&lt;você&gt;/GIOCHI_USER/musica ~/giochi-backup/</code></pre>
 <tr><td>O jogo abre e fecha</td><td>dependência ausente ou GLES</td><td>veja o log em <code>/tmp/giochi.log</code>; o <code>README.txt</code> diz o que a imagem tem</td></tr>
 </tbody>
 </table></div>
-<h2 id="8-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">8. O que ainda não existe (e por isso não está prometido aqui)</h2>
+<p>Para problemas de emulador (RetroArch, PPSSPP e cores), veja a tabela própria em §6.9.</p>
+<h2 id="9-o-que-ainda-nao-existe-e-por-isso-nao-esta-prometido-aqui">9. O que ainda não existe (e por isso não está prometido aqui)</h2>
 <ul>
 <li><p><strong>Servidor de loja.</strong> A <code>loja</code> gráfica mostra catálogo e fluxo de pagamento em simulação; ainda não há backend cobrando. O caminho que instala hoje é o painel/<code>store</code> com pacotes locais.</p></li>
 <li><p><strong>Instalação sozinha pelo cartão.</strong> Copiar o <code>.giochi</code> para <code>games/</code> não instala: o sistema não tem serviço de init que leia pacotes. Quem extrai é o <code>instalar-do-cartao</code>, disparado pelo PC.</p></li>
@@ -971,11 +1333,11 @@ cp -r /media/&lt;você&gt;/GIOCHI_USER/musica ~/giochi-backup/</code></pre>
 <li><p><strong>Envio pelo <code>.pyz</code>.</strong> O painel empacotado não leva o <code>scripts/aparelho.sh</code>; o modo <code>ssh</code> pede o repositório clonado.</p></li>
 <li><p><strong>Release dos programas de PC.</strong> Enquanto não houver uma release do Giochi app com <code>dist/pc/</code>, gere os <code>.pyz</code> com <code>node scripts/empacotar-pc.mjs</code>.</p></li>
 </ul>
-<h2 id="9-maquina-virtual-qemu">9. Máquina virtual (QEMU)</h2>
+<h2 id="10-maquina-virtual-qemu">10. Máquina virtual (QEMU)</h2>
 <p>Para conhecer o sistema sem hardware, baixe o disco e o kernel do alvo virtual. O <code>README.txt</code> traz o comando pronto; o login é <code>root</code>, senha definida no build (padrão <code>giochi-system</code>). A imagem é <strong>headless</strong>: o console serial é a interface, e os apps rodam à mão:</p>
 <pre><code class="language-bash">SDL_VIDEODRIVER=dummy /opt/giochi/apps/launcher/bin/giochi-launcher</code></pre>
 <p>Os jogos 3D pedem GLES e não abrem numa VM sem GPU. O alvo virtual <strong>não</strong> é cartão: gravar o disco num cartão SD não produz um aparelho que inicializa.</p>
-<h2 id="10-onde-ler-mais">10. Onde ler mais</h2>
+<h2 id="11-onde-ler-mais">11. Onde ler mais</h2>
 <ul>
 <li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/juncao.md">Junção</a> — o contrato entre sistema, apps e jogos.</p></li>
 <li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-OS/blob/main/docs/site.md">Site</a> — como a página de download é gerada.</p></li>
@@ -983,6 +1345,9 @@ cp -r /media/&lt;você&gt;/GIOCHI_USER/musica ~/giochi-backup/</code></pre>
 <li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/loja.md">Giochi app — loja</a></p></li>
 <li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/pacote.md">Giochi app — pacote <code>.giochi</code></a></p></li>
 <li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/cartao-sd.md">Giochi app — apps no cartão</a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/tutorial-emuladores.md">Giochi app — tutorial dos emuladores</a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/portmaster.md">Giochi app — PortMaster</a></p></li>
+<li><p><a href="https://github.com/xtrempkch-droid/GIOCHI-SYSTEM/blob/main/docs/emuladores.md">Giochi System — emuladores e cores</a></p></li>
 </ul>
   </div>
 </main>

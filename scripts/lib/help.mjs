@@ -122,7 +122,7 @@ export function montarPagina({ conteudo, titulos, estilo }) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titulo} · Giochi OS</title>
-<meta name="description" content="Como gravar a imagem no cartão, usar o launcher no aparelho e instalar apps e jogos pela loja, que roda no PC.">
+<meta name="description" content="Como gravar a imagem no cartão, usar o launcher no aparelho, instalar apps e jogos pela loja (que roda no PC) e instalar emuladores e ROMs.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${faviconUri()}">
 <style>

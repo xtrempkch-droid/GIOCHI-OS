@@ -2420,6 +2420,30 @@ test("o guia cobre o caminho inteiro: gravar, usar e instalar", () => {
   }
 });
 
+test("o guia ensina a instalar emuladores e colocar ROMs", () => {
+  // O tutorial de emuladores nasceu no repositório do app e é publicado como
+  // ajuda do sistema. Sem os comandos e os caminhos, o usuário instala o
+  // emulador e não acha onde pôr o jogo.
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  for (const termo of [
+    "RetroArch",
+    "PPSSPP",
+    "Nintendo 64",
+    "aparelho.sh emulador",
+    "giochi-store emuladores",
+    "giochi-launcher --sincronizar-emuladores",
+    "giochi-retro --status",
+    "/user/roms/",
+    "Dreamcast",
+    "ScummVM",
+    "PlayStation 2",
+    "Nintendo 3DS",
+    "BIOS do PS2",
+  ]) {
+    assert.ok(html.includes(termo), `o guia não fala de emulador/ROM "${termo}"`);
+  }
+});
+
 test("o site aponta para o guia, e o link é relativo", () => {
   // Relativo é o que faz funcionar na raiz do Pages, numa subpasta e aberto do
   // disco — a mesma razão dos links de download.

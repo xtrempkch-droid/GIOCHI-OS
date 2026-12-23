@@ -971,3 +971,34 @@ launcher aberto, saia e abra de novo". Desde `c752a67` (01/12/2026, mesmo dia) o
 launcher relê o disco a cada 2 s e o cartão novo aparece sozinho — o log diz
 `catálogo: entrou o app «x»`. Documentação que descreve o comportamento de
 ontem é o mesmo tipo de defeito que manifesto que anuncia app ausente.
+
+### Emuladores no guia (22/12/2026)
+
+O guia de uso ganhou a seção **6. Emuladores: RetroArch, PPSSPP e cores** e
+recebeu o que mudou no sistema e no app desde dezembro: os emuladores e cores
+de terceiro (que moram em `/user`), o runtime do RetroArch r5, os wrappers do
+sistema (`giochi-retro`, `giochi-psp`, `giochi-ds`, `giochi-dc`,
+`giochi-scummvm`, `giochi-ps2`, `giochi-3ds`), a instalação pelo painel, pelo
+`aparelho.sh emulador` e pelo cartão (`giochi-store emuladores --ponto`), e onde
+colocar as ROMs ou a BIOS.
+
+- **A fonte é do app, o texto é do sistema.** O tutorial nasceu em
+  `GIOCHI-APP/docs/tutorial-emuladores.md` e foi marcado como "fonte de ajuda
+  pronta para a página do Giochi OS". O guia adota o conteúdo na própria voz,
+  com as seções numeradas do guia (§6.1…§6.10), para o sumário seguir igual.
+- **O guia nunca promete o que não foi medido.** A tabela de problemas comuns
+  e a seção §6.10 ("o que foi medido — e o que ainda não foi") vieram do
+  tutorial e repetem os números do X55 de 20/12 e da matriz de 22/12/2026.
+- **O que mudou no sistema também entrou:** o cartão tem três partições (p1
+  boot, p2 sistema em ext4, p3 `GIOCHI_USER` em exFAT por padrão), a p3 cresce
+  sozinha no primeiro boot, o `flash-sd.sh` é a gravação que confere destino e
+  checksum, o launcher abre no carrossel 3D e tem os temas Giochi Dark / Star
+  Dust, e o `/user` ganhou `/user/roms`, `/user/retroarch`, `/user/ppsspp`,
+  `/user/config` e `/user/home`.
+- **As referências à numeração antiga foram atualizadas.** "Conferir o que está
+  instalado" virou §7, "Problemas comuns" §8, "O que ainda não existe" §9,
+  "Máquina virtual" §10 e "Onde ler mais" §11.
+- **Teste novo em `tests/pipeline.test.mjs`** ("o guia ensina a instalar
+  emuladores e colocar ROMs") recusa o guia que perde os comandos, os caminhos
+  de ROM ou os nomes dos emuladores. O `docs/guia-uso.html` é regerado pelo
+  `node scripts/build-help.mjs`, e o teste de HTML em dia continua valendo.
