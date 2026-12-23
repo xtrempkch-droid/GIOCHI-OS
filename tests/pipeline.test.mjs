@@ -2480,10 +2480,11 @@ test("a classe da tabela do guia não colide com o CSS do site", () => {
 test("o sumário do guia flui em colunas, não em grid", () => {
   // Defeito medido no chromium headless a 1200 px: em `display:grid` a altura
   // da LINHA é a do item mais alto. "6. Emuladores" (10 sub-itens) dava 330 px
-  // a "7. Conferir" e "8. Problemas" — 290 px de vazio embaixo — e a leitura
-  // pulava de três em três (1, 4, 7…). Com `column-width` o fluxo é por coluna
-  // e cada uma se equilibra sozinha; o `break-inside:avoid` mantém a seção
-  // junto dos sub-itens dela.
+  // de altura a "7. Conferir" (~87 px de conteúdo) e a "8. Problemas comuns"
+  // (~20 px de conteúdo — ~310 px de vazio), e a leitura pulava de três em
+  // três (1, 4, 7…). Com `column-width` o fluxo é por coluna e cada uma se
+  // equilibra sozinha; o `break-inside:avoid` mantém a seção junto dos
+  // sub-itens dela.
   const css = readFileSync(path.join(ROOT, "site", "assets", "help.css"), "utf8");
   const bloco = /\.sumario\s*>\s*ol\s*\{([^}]*)\}/.exec(css);
   assert.ok(bloco, "regra .sumario > ol ausente");
