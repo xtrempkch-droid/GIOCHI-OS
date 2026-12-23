@@ -965,6 +965,14 @@ Revisão da página, com os três defeitos que só aparecem olhando o resultado:
   pt-BR (traduzir 500 linhas em dez idiomas não se mantém), e um link rotulado
   "User guide" levando a uma página em português é surpresa. Fora do português o
   rótulo é "User guide (pt-BR)", que funciona em qualquer alfabeto.
+- **O sumário flui em colunas, não em grid.** `display:grid` com
+  `grid-template-columns:repeat(auto-fill,minmax(240px,1fr))` iguala a altura da
+  linha ao item mais alto: "6. Emuladores" (10 sub-itens) dava 330 px a
+  "7. Conferir" e "8. Problemas" — 290 px de vazio embaixo — e a ordem de
+  leitura pulava de três em três (1, 4, 7…). Medido no chromium headless a
+  1200 px. Agora é `column-width:260px` (uma coluna abaixo de 640 px) com
+  `break-inside:avoid` no item: o fluxo é por coluna e cada uma se equilibra
+  sozinha. Um teste lê a regra e recusa o `display:grid` de volta.
 
 E um dado **errado** que a revisão pegou: o guia dizia "se instalar com o
 launcher aberto, saia e abra de novo". Desde `c752a67` (01/12/2026, mesmo dia) o

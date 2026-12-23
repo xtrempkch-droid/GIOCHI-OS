@@ -122,18 +122,26 @@
   margin:0 0 14px;padding:0;border:0;
   font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);
 }
-.sumario ol{
-  list-style:none;margin:0;padding:0;
-  display:grid;gap:5px 26px;
-  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+/*
+   `columns` e não `grid`: em grid a altura da LINHA é a do item mais alto, e
+   uma seção com 10 sub-itens ("6. Emuladores") dava 330 px de altura a
+   "7. Conferir" e "8. Problemas", com 290 px de vazio embaixo — medido no
+   chromium headless a 1200 px. Com `columns` o fluxo é por COLUNA e cada uma
+   se equilibra sozinha; `break-inside:avoid` mantém a seção e os sub-itens
+   dela na mesma peça.
+*/
+.sumario ol{list-style:none}
+.sumario > ol{
+  margin:0;padding:0;
+  column-width:260px;column-gap:26px;
 }
 .sumario li{margin:0;max-width:none;font-size:14px;line-height:1.45}
+.sumario > ol > li{break-inside:avoid;margin-bottom:10px}
 .sumario ol ol{
-  grid-template-columns:1fr;gap:4px;
   margin:6px 0 2px;padding-inline-start:14px;
   border-inline-start:2px solid var(--line);
 }
-.sumario ol ol li{font-size:13px;color:var(--dim)}
+.sumario ol ol li{font-size:13px;color:var(--dim);margin-bottom:0}
 .sumario a{text-decoration:none}
 .sumario a:hover{text-decoration:underline}
 
@@ -145,7 +153,7 @@
   /* Só a tabela que é filha direta da coluna ganha a sangria até a borda; a
      que está dentro de um item de lista mantém o recuo do item. */
   .ajuda .wrap > .tabela-rolavel{margin-inline:-24px;padding-inline:24px}
-  .sumario ol{grid-template-columns:1fr}
+  .sumario > ol{column-count:1}
 }
 
 @media print{
