@@ -274,6 +274,9 @@ O Giochi System tem duas páginas de imagens cruas, `imagens` (estável) e
 `imagens-alfa` (teste) — nenhuma delas é a página deste repositório; a página de
 download é o `index.html` daqui.
 
+A leitura de `mesa`, `mesa_alpha` e `panvk` passou a valer no commit
+`3709ab8` (27/12/2026).
+
 ## Manifesto
 
 `release.json` é o contrato que o site consome (`schemaVersion: 2`):

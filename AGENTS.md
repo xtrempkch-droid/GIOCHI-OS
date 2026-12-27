@@ -1045,6 +1045,8 @@ passou a valer.
 - **O README é o que quem baixa lê.** Sem a linha, a única forma de saber a
   pilha é abrir o `build-info.txt` por dentro do artefato.
 
+A leitura dos três campos passou a valer no commit `3709ab8` (27/12/2026).
+
 Medido com o `assemble` nesta máquina, usando os `build-info.txt` reais das duas
 releases do GIOCHI-SYSTEM (`imagens` e `imagens-alfa`, build `3c60096`):
 estável → `{"mesa":"24.0.9","alpha":false,"panvk":false}`; ALFA (X55) →
