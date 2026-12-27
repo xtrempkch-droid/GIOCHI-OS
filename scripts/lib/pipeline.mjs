@@ -11,6 +11,7 @@ import { observacoesDe } from "./device-notes.mjs";
 import { humanSize, isFile, sha256File, sizeOf } from "./fs.mjs";
 import { inspectGamepad } from "./gamepad.mjs";
 import { injectIntoCardImage, injectOverlay, withCardRootfs } from "./inject.mjs";
+import { OS_VERSION_PATH, injectOsVersion, putOsVersion, semInjecao } from "./os-version.mjs";
 import { inspectPortmaster } from "./portmaster.mjs";
 import { stripCompression } from "./names.mjs";
 import { decompressCommand, qemuBootConfig, renderQemuCommand } from "./qemu.mjs";
@@ -301,6 +302,7 @@ export async function runPackagePhase({
   //   ext4 cru (alvo virtual)      `debugfs -w` escreve direto
   //   imagem de cartão (partição)  extrai a partição, altera, confere com
   //                                `e2fsck` e devolve ao offset
+  let osVersionGravada = false;
   if (injectApps && roots.length > 0) {
     // Lê o índice e as peças do gamepad de uma vez: no cartão cada leitura
     // extrai a partição inteira, e são dois `debugfs` sobre o mesmo rootfs.
@@ -364,6 +366,10 @@ export async function runPackagePhase({
         return { ok: false, errors, warnings, release: null };
       }
 
+      // A versão do Giochi os entra no MESMO overlay e na mesma passada: cada
+      // injeção num cartão extrai e devolve a partição inteira (~8 s por GiB).
+      putOsVersion(overlay.overlayDir, releaseVersion);
+
       const injected = escrever(overlay.overlayDir);
       rmSync(stagingBase, { recursive: true, force: true });
 
@@ -371,6 +377,7 @@ export async function runPackagePhase({
         errors.push(...injected.errors);
         return { ok: false, errors, warnings, release: null };
       }
+      osVersionGravada = true;
 
       // Relê pela porta de quem vai USAR a imagem: no cartão isso é a partição
       // extraída, não o arquivo de 2 GiB.
@@ -387,9 +394,46 @@ export async function runPackagePhase({
       warnings.push({
         code: "apps_injetados",
         message:
-          `${injected.written} arquivo(s) de ${overlay.embedded.length} app(s) escritos em ${imageName} ` +
-          `depois do build — a imagem não passou pelo post-build com eles` +
+          `${injected.written - 1} arquivo(s) de ${overlay.embedded.length} app(s) e ${OS_VERSION_PATH} ` +
+          `escritos em ${imageName} depois do build — a imagem não passou pelo post-build com eles` +
           (card ? " (rootfs extraído, alterado e conferido com e2fsck)" : ""),
+      });
+    }
+  }
+
+  // A versão do Giochi os dentro do rootfs publicado (GIOCHI-OS#8).
+  //
+  // O `giochi-update` do aparelho lê `/etc/giochi/os-version` e compara com o
+  // `system.version` deste manifesto. Sem o arquivo, a imagem recém-gravada
+  // responde `instalada: "desconhecida"` e oferece a versão que já tem como
+  // atualização. Os dois valores saem do mesmo `releaseVersion`, aqui.
+  if (!osVersionGravada) {
+    let motivo = null;
+    if (card && card.compressed) {
+      motivo = "comprimida na origem";
+    } else {
+      const versao = injectOsVersion({
+        imagePath: imageTarget,
+        card: Boolean(card),
+        version: releaseVersion,
+      });
+      if (versao.ok) osVersionGravada = true;
+      else if (semInjecao(versao.errors)) {
+        motivo = versao.errors[0].message;
+      } else {
+        // A imagem abriu como ext4: falhar em escrever nela é defeito, não
+        // limitação da máquina — e publicar sem a versão deixaria o OTA
+        // dizendo que o aparelho está desatualizado para sempre.
+        errors.push(...versao.errors);
+        return { ok: false, errors, warnings, release: null };
+      }
+    }
+    if (motivo) {
+      warnings.push({
+        code: "os_version_nao_gravada",
+        message:
+          `${OS_VERSION_PATH} não entrou em ${imageName} (${motivo}); nesta imagem o ` +
+          "giochi-update responde `instalada: desconhecida` até a primeira atualização pelo aparelho",
       });
     }
   }

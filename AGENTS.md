@@ -41,7 +41,7 @@ Repositório no GitHub: `https://github.com/xtrempkch-droid/GIOCHI-OS`.
   `release-assets`.
 - `site/template.html` + `site/assets/style.css`, com card próprio para alvo
   virtual (bloco "Como iniciar no QEMU" e download do kernel).
-- 146 testes em `tests/pipeline.test.mjs`.
+- 158 testes em `tests/pipeline.test.mjs`.
 - Workflows: `validate.yml` (testes) e `release.yml` (`discover` → `package`
   matriz → `publish` → `deploy`).
 - Documentação em `docs/` (6 arquivos, incluindo `guia-uso.md`/`.html` e `regras.md`).
@@ -102,6 +102,7 @@ Giochi os/
 │       ├── rootfs.mjs         # lê apps de dentro do ext4 (debugfs)
 │       ├── gamepad.mjs        # as 4 peças do controle virtual na imagem
 │       ├── portmaster.mjs     # o runtime de ports (opt-in) na imagem
+│       ├── os-version.mjs     # /etc/giochi/os-version dentro da imagem (OTA)
 │       ├── inject.mjs         # escreve overlay no ext4 sem montar
 │       ├── qemu.mjs           # comando de boot do alvo virtual
 │       ├── release-assets.mjs # layout + nomes dos anexos da release
@@ -1046,3 +1047,52 @@ Medido com o `assemble` nesta máquina, usando os `build-info.txt` reais das dua
 releases do GIOCHI-SYSTEM (`imagens` e `imagens-alfa`, build `3c60096`):
 estável → `{"mesa":"24.0.9","alpha":false,"panvk":false}`; ALFA (X55) →
 `{"mesa":"26.3.3","alpha":true,"panvk":true}`. 153 testes.
+
+## 7.18 Decisões (27/12/2026, a versão do OS dentro da imagem)
+
+O GIOCHI-SYSTEM passou a ter atualização (OTA) pelo próprio aparelho: o
+`giochi-update` consulta a release deste repositório
+(`releases/latest/download/<aparelho>-release.json`), compara `system.version`
+com a versão instalada e baixa `system.image` conferindo `system.imageSha256`.
+O pedido (`GIOCHI-OS#8`) foi gravar a versão do OS no rootfs da imagem — até
+aqui ela só existia no `release.json` do staging.
+
+- **O arquivo é `/etc/giochi/os-version`, uma linha** (`0.1.6\n`), escrita pelo
+  `scripts/lib/os-version.mjs`. O `giochi-update` faz `head -n 1` e aceita
+  `0.1.6` ou `version=0.1.6`; a junção grava a forma crua.
+- **`system.version` e o arquivo saem do mesmo `releaseVersion`**, na fase
+  `package`. Duas fontes seriam duas versões no primeiro dia em que alguém
+  mudasse uma.
+- **Grava depois da injeção dos apps e antes de comprimir.** Com
+  `--inject-apps` a versão entra no mesmo overlay e na mesma passada (cada
+  injeção em cartão extrai e devolve a partição inteira — ~8 s por GiB
+  medidos). Sem injeção de apps, `injectOsVersion` faz a passada sozinha. O
+  `.img.xz` é produzido depois pela compressão, então o arquivo está no
+  arquivo que o aparelho baixa — medido descomprimindo o `.img.xz` publicado.
+- **Quando não dá para gravar, é aviso `os_version_nao_gravada`**: imagem
+  comprimida na origem, `debugfs`/`sfdisk`/`e2fsck` ausentes, ou arquivo que
+  não abre como ext4 (buffer de teste). Mesmo critério de `apps_nao_verificados`.
+- **Quando a escrita falha numa imagem que abriu, é erro** e a release não sai:
+  espaço, `debugfs write`, `e2fsck` ou devolução da partição. Publicar imagem
+  sem a versão é publicar imagem em que o OTA responde `instalada: desconhecida`
+  e oferece como atualização a versão que já está nela.
+- **O `debugfs` tem de falhar alto em arquivo que não é ext4.** O probe do
+  `injectOverlay` só olhava `bad magic|not a valid`; num arquivo pequeno o
+  debugfs diz "short read" / "Filesystem not open" e **sai com status 0** — o
+  buffer de teste passava por ext4 válido e a escrita ia até estourar no
+  tamanho. O probe agora reconhece essas mensagens (medido: `debugfs -R "ls /"`
+  num arquivo de 22 bytes).
+- **O layout do MBR não é mexido aqui.** A junção publica o `.img` do
+  `make-sd-image.sh` sem redimensionar; o `giochi-update` compara o MBR
+  (assinatura `0x47494f43`, p1 64 MiB, p2 1024 MiB, p3 emenda) e grava
+  `[32 KiB, início da p3)`. Mudar layout exige avisar o GIOCHI-SYSTEM antes.
+
+Medido nesta máquina, com o cartão real do R35S
+(`GIOCHI-SYSTEM/out/r35s`, commit `0bd9383d`, `--version 0.1.7 --compress xz
+--inject-apps`): 83 arquivos de 7 apps + `/etc/giochi/os-version` numa passada;
+o `.img.xz` publicado (45 104 712 bytes) contém `0.1.7\n` em
+`/etc/giochi/os-version`. Rodando o `giochi-update` **de verdade**
+(`--check --json`, servindo o dist local): com o arquivo extraído da imagem,
+`{"instalada":"0.1.7","disponivel":false,"versao":"0.1.7"}`; sem ele,
+`{"instalada":"desconhecida","disponivel":true}` — o defeito da issue, antes e
+depois. 158 testes.

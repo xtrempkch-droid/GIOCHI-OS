@@ -328,8 +328,16 @@ export function injectOverlay({ imagePath, overlayDir }) {
 
   // Só um ext4 cru: com tabela de partição, o primeiro setor é MBR e o debugfs
   // recusaria — mas a recusa dele é obscura, e a nossa explica.
+  //
+  // `debugfs` sai com status 0 mesmo quando não abre o sistema de arquivos, e
+  // para um arquivo pequeno que não é ext4 a mensagem dele é "short read" /
+  // "Filesystem not open", não "Bad magic". Olhar só o status deixava passar
+  // um buffer de teste como se fosse ext4 válido.
   const probe = runDebugfs(imagePath, "ls /");
-  if (!probe.ok || /bad magic|not a valid/i.test(probe.stderr)) {
+  if (
+    !probe.ok ||
+    /bad magic|not a valid|filesystem not open|short read|attempt to read block/i.test(probe.stderr)
+  ) {
     return {
       ok: false,
       written: 0,

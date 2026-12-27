@@ -38,6 +38,7 @@ import {
 } from "../scripts/lib/inject.mjs";
 import { inspectGamepad, lerCalibracaoDoMapa } from "../scripts/lib/gamepad.mjs";
 import { inspectPortmaster, temOsName } from "../scripts/lib/portmaster.mjs";
+import { readOsVersion } from "../scripts/lib/os-version.mjs";
 import { flattenReleaseAssets, normalizeDeviceDirs } from "../scripts/lib/release-assets.mjs";
 import { readRootfsApps } from "../scripts/lib/rootfs.mjs";
 import { generateSite } from "../scripts/lib/site.mjs";
@@ -3635,6 +3636,11 @@ test("cartão comprimido na origem não é espiado, e o aviso diz isso", async (
       result.warnings.some((warning) => warning.code === "gamepad_nao_verificado"),
       JSON.stringify(result.warnings),
     );
+    // Sem o `.img` cru não há como gravar `/etc/giochi/os-version`: o aviso
+    // diz o motivo, em vez de publicar calado uma imagem sem a versão.
+    const versao = result.warnings.find((warning) => warning.code === "os_version_nao_gravada");
+    assert.ok(versao, JSON.stringify(result.warnings));
+    assert.match(versao.message, /comprimida na origem/);
   });
 });
 
@@ -3836,5 +3842,155 @@ test("runtime do PortMaster ligado e sem /roms vira aviso e aparece no README", 
 
     const readme = readFileSync(path.join(dir, "dist", "README.txt"), "utf8");
     assert.match(readme, /PortMaster: runtime INCOMPLETO — falta roms/);
+  });
+});
+
+// ── A versão do Giochi os dentro da imagem (GIOCHI-OS#8) ─────
+//
+// O `giochi-update` do aparelho lê `/etc/giochi/os-version` e compara com o
+// `system.version` do release.json. Sem o arquivo, uma imagem recém-gravada
+// responde `instalada: "desconhecida"` e oferece como atualização a versão que
+// já está nela. O valor tem de ser o mesmo dos dois lados e tem de estar no
+// arquivo PUBLICADO — não só no staging.
+
+test("fase package grava /etc/giochi/os-version no cartão publicado", (t) => {
+  if (!binaryAvailable("mkfs.ext4") || !binaryAvailable("debugfs") || !binaryAvailable("sfdisk")) {
+    return t.skip("mkfs.ext4/debugfs/sfdisk ausentes");
+  }
+  return withTempDirAsync(async (dir) => {
+    const systemDir = makeSystemWithRootfs(
+      dir,
+      { "etc/motd": "oi\n" },
+      { kind: "card", executables: [], symlinks: {} },
+    );
+    const outDir = path.join(dir, "dist");
+
+    const result = await runPackagePhase({ systemDir, outDir, version: "0.1.6" });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+    assert.equal(result.release.system.version, "0.1.6");
+
+    const publicado = path.join(outDir, result.release.system.image);
+    assert.equal(
+      readOsVersion({ imagePath: publicado, card: true }),
+      "0.1.6\n",
+      "o arquivo tem de estar na imagem publicada, não só no staging",
+    );
+  });
+});
+
+test("alvo virtual recebe a versão antes da compressão", (t) => {
+  if (!binaryAvailable("mkfs.ext4") || !binaryAvailable("debugfs")) {
+    return t.skip("mkfs.ext4/debugfs ausentes");
+  }
+  return withTempDirAsync(async (dir) => {
+    const systemDir = makeSystemWithRootfs(
+      dir,
+      { "etc/motd": "oi\n" },
+      { kind: "virtual", executables: [], symlinks: {} },
+    );
+    const outDir = path.join(dir, "dist");
+
+    const result = await runPackagePhase({
+      systemDir,
+      outDir,
+      version: "0.1.6",
+      compress: "gz",
+    });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+
+    // Se a versão fosse gravada depois de comprimir, o `.img.gz` publicado não
+    // a teria — que é o arquivo que o aparelho baixa.
+    const packed = readFileSync(path.join(outDir, result.release.system.image));
+    const cru = path.join(dir, "disco.img");
+    writeFileSync(cru, zlib.gunzipSync(packed));
+    assert.equal(readOsVersion({ imagePath: cru }), "0.1.6\n");
+  });
+});
+
+test("injeção dos apps grava a versão na mesma passada", (t) => {
+  if (!binaryAvailable("mkfs.ext4") || !binaryAvailable("debugfs") || !binaryAvailable("sfdisk")) {
+    return t.skip("mkfs.ext4/debugfs/sfdisk ausentes");
+  }
+  return withTempDirAsync(async (dir) => {
+    const systemDir = makeSystemWithRootfs(
+      dir,
+      { "etc/motd": "oi\n" },
+      { kind: "card", executables: [], symlinks: {} },
+    );
+    const appsRoot = path.join(dir, "apps");
+    const app = makeApp(appsRoot, { id: "launcher" });
+    write(path.join(app.dir, "bin", "tool"), "#!/bin/sh\necho ok\n");
+    makeRegistry(appsRoot, [app]);
+
+    const result = await runPackagePhase({
+      systemDir,
+      appsRoot,
+      outDir: path.join(dir, "dist"),
+      version: "0.1.6",
+      injectApps: true,
+    });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+
+    const publicado = path.join(dir, "dist", result.release.system.image);
+    assert.equal(readOsVersion({ imagePath: publicado, card: true }), "0.1.6\n");
+    const lido = readAppsFromCardImage(publicado);
+    assert.equal(lido.ok, true, lido.reason);
+    assert.equal(lido.apps[0].id, "launcher");
+
+    // O aviso conta o que entrou na imagem; a versão vai junto com os apps.
+    const aviso = result.warnings.find((w) => w.code === "apps_injetados");
+    assert.ok(aviso, JSON.stringify(result.warnings));
+    assert.match(aviso.message, /\/etc\/giochi\/os-version/);
+  });
+});
+
+test("imagem que não abre como ext4 avisa que a versão não entrou, em vez de parar", async () => {
+  await withTempDirAsync(async (dir) => {
+    const systemDir = path.join(dir, "out", "dev");
+    makeSystemOutput(systemDir); // buffer de teste, não é ext4
+    const result = await runPackagePhase({
+      systemDir,
+      outDir: path.join(dir, "dist"),
+      version: "0.1.6",
+    });
+
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+    const aviso = result.warnings.find((w) => w.code === "os_version_nao_gravada");
+    assert.ok(aviso, JSON.stringify(result.warnings));
+    assert.match(aviso.message, /instalada: desconhecida/);
+  });
+});
+
+test("release.json traz o contrato que o giochi-update lê", (t) => {
+  if (!binaryAvailable("mkfs.ext4") || !binaryAvailable("debugfs") || !binaryAvailable("sfdisk")) {
+    return t.skip("mkfs.ext4/debugfs/sfdisk ausentes");
+  }
+  return withTempDirAsync(async (dir) => {
+    const systemDir = makeSystemWithRootfs(
+      dir,
+      { "etc/motd": "oi\n" },
+      { kind: "card", executables: [], symlinks: {} },
+    );
+    const outDir = path.join(dir, "dist");
+
+    const result = await runPackagePhase({
+      systemDir,
+      outDir,
+      version: "0.1.6",
+      compress: "gz",
+    });
+    assert.equal(result.ok, true, JSON.stringify(result.errors));
+
+    const release = JSON.parse(readFileSync(path.join(outDir, "release.json"), "utf8"));
+    const packed = readFileSync(path.join(outDir, release.system.image));
+
+    assert.equal(release.system.version, "0.1.6");
+    // Só o nome: o atualizador monta `releases/latest/download/<system.image>`.
+    assert.equal(release.system.image, "giochi-r35s-0.1.6.img.gz");
+    assert.doesNotMatch(release.system.image, /\//);
+    // O hash é o do arquivo COMPRIMIDO — é ele que o aparelho baixa e confere.
+    assert.match(release.system.imageSha256, /^[0-9a-f]{64}$/);
+    assert.equal(release.system.imageSha256, sha256(packed));
+    assert.equal(release.system.sizeBytes, packed.length);
   });
 });

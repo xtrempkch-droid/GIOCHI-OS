@@ -343,6 +343,10 @@ bloco, e o site o trata como ausente (sem campo nem selo). `mesa` é a versão d
 Mesa na imagem (string), `alpha` e `panvk` são booleanos — ver "Duas pilhas
 gráficas" acima.
 
+`system.version` é a versão do OS, e o mesmo texto está em
+`/etc/giochi/os-version` dentro do rootfs publicado — é o que o `giochi-update`
+compara (ver "Atualização pelo aparelho (OTA)").
+
 `input` é aditivo no `schemaVersion: 2` — release antiga não tem o bloco, e
 nada além do `README.txt` depende dele. `checked: false` significa "a imagem não
 foi inspecionada" (comprimida na origem, ou sem `debugfs`/`sfdisk`), não "não
@@ -353,6 +357,53 @@ imagem, então ninguém instala e conclui que o app sumiu.
 
 O site tolera release antiga (`schemaVersion: 1`): sem `kind`, o card é tratado
 como cartão.
+
+## Atualização pelo aparelho (OTA)
+
+O Giochi System tem `giochi-update` e `S55update`: o aparelho consulta a
+release mais recente **deste** repositório
+(`releases/latest/download/<aparelho>-release.json`), compara `system.version`
+com a versão instalada e baixa `system.image` conferindo `system.imageSha256`.
+
+Três coisas são contrato desta junção:
+
+| O que | Onde | Quem garante |
+| --- | --- | --- |
+| `system.version` | `release.json` | a fase `package` (`--version`; sem ele, `buildroot` ou `dev`) |
+| `/etc/giochi/os-version` | rootfs da imagem publicada | a mesma fase, com o mesmo `releaseVersion` |
+| `system.image`, `system.imageSha256`, `system.sizeBytes` | `release.json` | o artefato publicado (o `.img.xz` comprimido) |
+
+- **O arquivo tem uma linha só** (`0.1.6`), terminada em `\n`. O `giochi-update`
+  faz `head -n 1` e aceita a forma crua ou `version=0.1.6`; a junção grava a
+  crua, que é a mesma que aparece no `release.json`.
+- **Os dois valores saem do mesmo lugar** (`releaseVersion`, na fase
+  `package`): `system.version` no manifesto e o conteúdo do arquivo. Gerar um
+  de cada fonte é como eles divergiriam.
+- **É gravado depois da injeção dos apps e antes de comprimir.** Quando os apps
+  são injetados (`--inject-apps`), a versão entra no **mesmo overlay** e na
+  mesma passada — cada injeção num cartão extrai e devolve a partição inteira
+  (~8 s por GiB). Sem injeção de apps, a versão é gravada sozinha, e o `.img`
+  cru já sai com ela; o `.img.xz` publicado é feito depois (`--compress`).
+- **Por que o arquivo importa:** sem ele uma imagem recém-gravada responde
+  `instalada: "desconhecida"` e oferece como atualização a versão que já está
+  nela. O `/user/.giochi/update/estado` (p3) só existe depois de uma
+  atualização pelo próprio aparelho, e regravar o cartão o perde.
+- **Quando não dá para gravar**, a release sai com `os_version_nao_gravada`:
+  imagem comprimida na origem, `debugfs`/`sfdisk`/`e2fsck` ausentes, ou arquivo
+  que não abre como ext4. É o mesmo critério de `apps_nao_verificados` — a
+  limitação é da máquina/origem, não da imagem.
+- **Quando a escrita falha numa imagem que abriu**, a fase `package` para
+  (erro, sem publicar): espaço, `debugfs write`, `e2fsck` ou devolução da
+  partição. Publicar imagem sem a versão é publicar imagem em que o OTA mente.
+
+O **layout do MBR não muda aqui** — quem o faz é o `make-sd-image.sh` do Giochi
+System, e a junção publica o arquivo como veio, sem redimensionar partição. O
+atualizador depende disso: ele compara o MBR da imagem com o do cartão
+(assinatura de disco `0x47494f43`, p1 em 64 MiB — 256 MiB no FAT —, p2 de
+1024 MiB e emenda com a p3) e grava `[32 KiB, início da p3)`, preservando a
+partição de dados. Layout diferente faz o `giochi-update` recusar e mandar
+regravar pelo PC. Se um dia o layout mudar, o Giochi System precisa avisar
+antes (`GIOCHI-SYSTEM/docs/atualizacao.md`).
 
 ## Casos de borda tratados
 
@@ -374,6 +425,8 @@ como cartão.
 | Mapa sem calibração de eixo | `mapa_sem_calibracao` (aviso; a imagem é publicada) |
 | Imagem comprimida na origem, sem `debugfs`/`sfdisk` | `gamepad_nao_verificado`; `checked: false` |
 | Build sem `mesa=`/`mesa_alpha=`/`panvk=` (anterior a 27/12/2026) | pilha estável: `alpha: false`, `mesa: "24.0.9"`, `panvk: false` |
+| Versão do OS não entra na imagem (comprimido na origem, sem `debugfs`/`sfdisk`/`e2fsck`, não é ext4) | `os_version_nao_gravada` (aviso; a imagem é publicada assim mesmo) |
+| Escrita da versão falha numa imagem que abriu (espaço, `debugfs`, `e2fsck`) | erro; a release não é publicada |
 | `debugfs`/`xz` ausentes na máquina | aviso; cai para catálogo e `gz` |
 
 ## O que este repositório não faz
