@@ -431,6 +431,14 @@ jobs:
         # publicados e o próximo run conserta a página.
         run: |
           set -euo pipefail
+          # O passo anterior gerou `index.html` no working tree. Se a `main`
+          # andou durante o empacotamento (ou num re-run, cujo `head_sha` é
+          # antigo), o `checkout -B main origin/main` falha com "local changes
+          # would be overwritten" — medido em 27/12/2026 num re-run cujo commit
+          # era de 22/12 com a main em 27/12. A versão do branch é a que vale e
+          # é regerada logo abaixo com o `dist/` desta execução, então o arquivo
+          # do passo anterior é descartado antes de trocar de branch.
+          git checkout -- index.html 2>/dev/null || rm -f index.html
           git fetch origin main
           git checkout -B main origin/main
           # Regera no checkout do branch: `dist/` é ignorado pelo git e sobrevive

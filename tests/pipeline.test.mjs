@@ -2149,6 +2149,17 @@ test("o release publica a página como arquivo no branch, sem depender do Pages"
   assert.match(fonte, /build-site\.mjs --dist dist --single-file --out index\.html/);
   assert.match(fonte, /git checkout -B main origin\/main/);
   assert.match(fonte, /commit -m "site: página de download/);
+  // O `index.html` gerado no passo anterior é descartado ANTES de trocar para
+  // o branch: senão um re-run (head_sha antigo) ou uma main que andou durante
+  // o empacotamento faz o checkout abortar com "local changes would be
+  // overwritten" — foi o que derrubou o run de 27/12/2026.
+  const descarta = fonte.indexOf("git checkout -- index.html");
+  const checkout = fonte.indexOf("git checkout -B main origin/main");
+  assert.ok(descarta >= 0, "falta descartar o index.html gerado antes do checkout");
+  assert.ok(
+    descarta < checkout,
+    "o index.html do passo anterior tem de ser descartado antes do checkout -B",
+  );
   assert.doesNotMatch(fonte, /actions\/deploy-pages/);
   assert.doesNotMatch(fonte, /upload-pages-artifact/);
 });
