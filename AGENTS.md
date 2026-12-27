@@ -332,41 +332,36 @@ O workflow depende de um run **verde** do GIOCHI-SYSTEM: sem artefato ele para
 no passo "Resolver o build do sistema". Se o `workflow_dispatch` for usado, o
 input `system_run_id` permite apontar um run específico em vez do último.
 
-### Estado da publicação (26/11/2026)
+### Estado da publicação (27/12/2026)
 
-A **`v0.1.4`** é a release boa: publicada pelo `release.yml` sem intervenção, com
+A **`v0.1.6`** é a release boa: publicada pelo `release.yml` sem intervenção, com
 **quatro** aparelhos (X55, X35H, R35S e QEMU) e a página em dez idiomas. O robô
-commitou a página (`2877812`, `site: página de download da 0.1.4`) no `main`.
+commitou a página (`07f283c`, `site: página de download da 0.1.6`) no `main`.
 
-> **Build reduzido desde 02/12/2026.** O `device/devices.json` do GIOCHI-SYSTEM
-> passou a habilitar só **`powkiddy-x55` e `qemu-aarch64`** (`r35s`,
-> `powkiddy-x35h`, `powkiddy-x35s`, `steamdeck` e `generic-x64` ficaram
-> `enabled: false`, com pasta, `device.json` e testes intactos). O `discover`
-> deste repositório lê esse arquivo, então a próxima release publica **dois**
-> cards — não quatro. Não é regressão: é a matriz que o sistema declara. Para
-> uma release com os quatro, religue `enabled` lá e dispare de novo.
-
-A imagem veio do build `37e08b1` (run `45905065339` do GIOCHI-SYSTEM, Buildroot
-2025.02) — é esse commit que os números abaixo medem.
+**Pilha gráfica desde 27/12/2026:** a `v0.1.6` traz `system.graphics` no
+`release.json` de cada aparelho (`{"mesa":"24.0.9","alpha":false,"panvk":false}`
+nesta release — o build padrão é o **estável**), a linha `gráficos: Mesa 24.0.9
+(estável)` no `README.txt`, e o campo `Gráficos` no card do site. A pilha ALFA
+(Mesa 26.3.3 + PanVK) só entra via `system_run_id` de um run do workflow
+`build-linux-arm64-alfa.yml`; quando entrar, o card ganha o selo **ALFA** e o
+README diz `(ALFA) + PanVK`. Ver §7.17.
 
 | Anexo | O que é |
 | --- | --- |
-| `giochi-powkiddy-x55-0.1.4.img.xz` | cartão SD do X55, 64 MB |
-| `giochi-powkiddy-x35h-0.1.4.img.xz` | cartão SD do X35H, 61 MB |
-| `giochi-r35s-0.1.4.img.xz` | cartão SD do R35S, 59 MB |
-| `giochi-qemu-aarch64-0.1.4.img.xz` | disco da VM, 17 MB |
-| `giochi-qemu-aarch64-0.1.4-Image.xz` | kernel da VM, 4,0 MB |
+| `giochi-powkiddy-x55-0.1.6.img.xz` | cartão SD do X55 |
+| `giochi-powkiddy-x35h-0.1.6.img.xz` | cartão SD do X35H |
+| `giochi-r35s-0.1.6.img.xz` | cartão SD do R35S |
+| `giochi-qemu-aarch64-0.1.6.img.xz` | disco da VM |
+| `giochi-qemu-aarch64-0.1.6-Image.xz` | kernel da VM |
 | `<aparelho>-SHA256SUMS` | checksum daquele aparelho |
 | `<aparelho>-README.txt` | instruções daquele aparelho |
 | `<aparelho>-release.json` | o manifesto daquele aparelho |
 
-Conferido **baixando do GitHub**, não no build local: `sha256sum -c
-r35s-SHA256SUMS` deu `OK`, e o `.img.xz` descomprimido tem os **7 apps** em
-`/opt/giochi/apps/index.json`, o controle virtual completo (`daemon`, `servico`,
-`mapeamento`, `mapa` com os 4 eixos calibrados) e o runtime do PortMaster
-completo (`python3`, `bwrap`, `giochi-ports`, `/roms` → `/user`,
-`OS_NAME="Giochi"`). O site em `https://xtrempkch-droid.github.io/GIOCHI-OS/`
-responde 200 e aponta os 13 anexos da `v0.1.4`.
+Conferido **baixando do GitHub**, não no build local: o `r35s-release.json`
+publicado tem `system.graphics` (`mesa 24.0.9`, `alpha: false`), o `README.txt`
+tem a linha `gráficos:` e o `index.html` publicado tem o campo `Gráficos` nos
+quatro cards. O site em `https://xtrempkch-droid.github.io/GIOCHI-OS/` responde
+200.
 
 O `v0.1.4` foi o primeiro release em que o build do sistema saiu com o runtime do
 PortMaster nos handhelds (§7.14) e a primeira vez que a junção publicou
@@ -378,7 +373,7 @@ correções de §7.7 e §7.9 e à verificação de §7.13/§7.14. Use a `v0.1.4`
 nova.
 
 **O site está no ar.** `https://xtrempkch-droid.github.io/GIOCHI-OS/` serve o
-`index.html` da raiz — conferido com `curl`: 200 e os 13 links de download da
+`index.html` da raiz — conferido com `curl`: 200 e os links de download da
 versão publicada.
 
 Isso funcionou porque o Pages deste repositório está em **"Deploy from a
