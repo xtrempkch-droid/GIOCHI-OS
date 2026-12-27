@@ -335,34 +335,48 @@ input `system_run_id` permite apontar um run específico em vez do último.
 
 ### Estado da publicação (27/12/2026)
 
-A **`v0.1.6`** é a release boa: publicada pelo `release.yml` sem intervenção, com
-**quatro** aparelhos (X55, X35H, R35S e QEMU) e a página em dez idiomas. O robô
-commitou a página (`07f283c`, `site: página de download da 0.1.6`) no `main`.
-
-**Pilha gráfica desde 27/12/2026:** a `v0.1.6` traz `system.graphics` no
-`release.json` de cada aparelho (`{"mesa":"24.0.9","alpha":false,"panvk":false}`
-nesta release — o build padrão é o **estável**), a linha `gráficos: Mesa 24.0.9
-(estável)` no `README.txt`, e o campo `Gráficos` no card do site. A pilha ALFA
-(Mesa 26.3.3 + PanVK) só entra via `system_run_id` de um run do workflow
-`build-linux-arm64-alfa.yml`; quando entrar, o card ganha o selo **ALFA** e o
-README diz `(ALFA) + PanVK`. Ver §7.17.
+A **`v0.1.7`** é a release boa: publicada pelo `release.yml` (run
+`52181016269`, sem intervenção), com **quatro** aparelhos (X55, X35H, R35S e
+QEMU) e a página em dez idiomas. O robô commitou a página (`eca6699`, `site:
+página de download da 0.1.7`) no `main`. O build do sistema usado foi o run
+`52164529136` (`0b5c77eb`, o OTA com `giochi-update` e `S55update`; o
+`9a78acd`, que corrige o `remount,ro`/reboot do `--instalar`, ainda estava
+construindo e entra no próximo release).
 
 | Anexo | O que é |
 | --- | --- |
-| `giochi-powkiddy-x55-0.1.6.img.xz` | cartão SD do X55 |
-| `giochi-powkiddy-x35h-0.1.6.img.xz` | cartão SD do X35H |
-| `giochi-r35s-0.1.6.img.xz` | cartão SD do R35S |
-| `giochi-qemu-aarch64-0.1.6.img.xz` | disco da VM |
-| `giochi-qemu-aarch64-0.1.6-Image.xz` | kernel da VM |
+| `giochi-powkiddy-x55-0.1.7.img.xz` | cartão SD do X55 (72 275 696 B) |
+| `giochi-powkiddy-x35h-0.1.7.img.xz` | cartão SD do X35H (70 001 272 B) |
+| `giochi-r35s-0.1.7.img.xz` | cartão SD do R35S (67 875 516 B) |
+| `giochi-qemu-aarch64-0.1.7.img.xz` | disco da VM (17 239 576 B) |
+| `giochi-qemu-aarch64-0.1.7-Image.xz` | kernel da VM (4 035 280 B) |
 | `<aparelho>-SHA256SUMS` | checksum daquele aparelho |
 | `<aparelho>-README.txt` | instruções daquele aparelho |
 | `<aparelho>-release.json` | o manifesto daquele aparelho |
 
-Conferido **baixando do GitHub**, não no build local: o `r35s-release.json`
-publicado tem `system.graphics` (`mesa 24.0.9`, `alpha: false`), o `README.txt`
-tem a linha `gráficos:` e o `index.html` publicado tem o campo `Gráficos` nos
-quatro cards. O site em `https://xtrempkch-droid.github.io/GIOCHI-OS/` responde
-200.
+**Versão do OS dentro da imagem desde 27/12/2026 (GIOCHI-OS#8):** a `v0.1.7`
+traz `/etc/giochi/os-version` (`0.1.7`) no rootfs dos dois formatos. Verificado
+**baixando do GitHub**, não no build local: o `.img.xz` do R35S descomprimido
+tem `0.1.7\n` em `/etc/giochi/os-version` e os 7 apps; o `qemu-aarch64` também;
+o `r35s-release.json` publicado tem `system.version: "0.1.7"`, `system.image`
+só o nome, `system.imageSha256` igual ao do `.img.xz` (`c13416c2…`) e
+`system.sizeBytes` igual ao tamanho do anexo. O `giochi-update --check --json`
+de verdade, contra esse `release.json` e com o arquivo extraído do anexo,
+responde `{"instalada":"0.1.7","disponivel":false,"versao":"0.1.7"}` — sem o
+arquivo, `{"instalada":"desconhecida","disponivel":true}`. Ver §7.18.
+
+**Pilha gráfica desde 27/12/2026:** a `v0.1.6` e a `v0.1.7` trazem
+`system.graphics` no `release.json` de cada aparelho
+(`{"mesa":"24.0.9","alpha":false,"panvk":false}` nestas releases — o build
+padrão é o **estável**), a linha `gráficos: Mesa 24.0.9 (estável)` no
+`README.txt`, e o campo `Gráficos` no card do site. A pilha ALFA (Mesa 26.3.3 +
+PanVK) só entra via `system_run_id` de um run do workflow
+`build-linux-arm64-alfa.yml`; quando entrar, o card ganha o selo **ALFA** e o
+README diz `(ALFA) + PanVK`. Ver §7.17.
+
+Conferido baixando do GitHub na `v0.1.6`: o `r35s-release.json` tem
+`system.graphics` (`mesa 24.0.9`, `alpha: false`), o `README.txt` tem a linha
+`gráficos:` e o `index.html` publicado tem o campo `Gráficos` nos quatro cards.
 
 O `v0.1.4` foi o primeiro release em que o build do sistema saiu com o runtime do
 PortMaster nos handhelds (§7.14) e a primeira vez que a junção publicou
@@ -1095,4 +1109,14 @@ o `.img.xz` publicado (45 104 712 bytes) contém `0.1.7\n` em
 (`--check --json`, servindo o dist local): com o arquivo extraído da imagem,
 `{"instalada":"0.1.7","disponivel":false,"versao":"0.1.7"}`; sem ele,
 `{"instalada":"desconhecida","disponivel":true}` — o defeito da issue, antes e
-depois. 158 testes.
+depois.
+
+Na release **`v0.1.7`** (run `52181016269`), conferido baixando do GitHub: o
+`giochi-r35s-0.1.7.img.xz` (67 875 516 B, `sha256sum -c` OK) descomprimido tem
+`0.1.7\n` em `/etc/giochi/os-version` e os 7 apps no `index.json`; o
+`giochi-qemu-aarch64-0.1.7.img.xz` também tem; o `r35s-release.json` publicado
+traz `system.version: "0.1.7"`, `system.image` só o nome, `system.imageSha256`
+`c13416c2…` (o do `.img.xz`) e `system.sizeBytes` 67 875 516; e o
+`giochi-update --check --json` real, contra esse `release.json` e com o arquivo
+extraído do anexo, devolve `{"ok":true,"canal":"giochi-os","instalada":"0.1.7",
+"disponivel":false,"versao":"0.1.7"}`. 158 testes.
