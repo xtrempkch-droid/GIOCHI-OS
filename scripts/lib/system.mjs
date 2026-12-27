@@ -54,6 +54,48 @@ export function parseChecksums(text) {
 }
 
 /**
+ * Lê o `build-info.txt` do build como um mapa `chave → valor`.
+ *
+ * É o mesmo arquivo que o `build-device.sh` grava em `out/<device>/` e que a
+ * imagem carrega em `/etc/giochi/build-info.txt`. Uma linha `chave=valor` por
+ * campo; linha sem `=` é ignorada.
+ */
+export function readBuildInfo(systemDir) {
+  const info = {};
+  const arquivo = path.join(systemDir, "build-info.txt");
+  if (!isFile(arquivo)) return info;
+  for (const linha of readFileSync(arquivo, "utf8").split(/\r?\n/)) {
+    const igual = linha.indexOf("=");
+    if (igual <= 0) continue;
+    info[linha.slice(0, igual).trim()] = linha.slice(igual + 1).trim();
+  }
+  return info;
+}
+
+/**
+ * A pilha gráfica que o build declarou (`mesa=`, `mesa_alpha=`, `panvk=`).
+ *
+ * Desde 27/12/2026 o Giochi System publica **duas pilhas**: a estável
+ * (Mesa 24.0.9, do Buildroot 2025.02) e a ALFA (Mesa 26.3.3 do fork
+ * `mesa-panfrost-rk3566`, com PanVK na Bifrost v7). O `build-info.txt` é o
+ * lugar onde o build diz qual delas está na imagem — o Giochi os não tem outro
+ * jeito de saber (a config do kernel também não vem no artefato).
+ *
+ * Artefato anterior a 27/12/2026 não tem as três linhas: `mesa_alpha` ausente
+ * é `false` (naquelas imagens o Mesa é o 24.0.9 do Buildroot), `panvk` ausente
+ * é `false` e `mesa` ausente cai para `"24.0.9"` — é o contrato descrito em
+ * `GIOCHI-SYSTEM/docs/consumo-pelo-giochi-os.md`.
+ */
+export function graphicsFromBuildInfo(buildInfo = {}) {
+  const valor = (chave) => String(buildInfo[chave] ?? "").trim();
+  return {
+    mesa: valor("mesa") || "24.0.9",
+    alpha: valor("mesa_alpha") === "1",
+    panvk: valor("panvk") === "1",
+  };
+}
+
+/**
  * O arquivo começa com uma tabela de partição?
  *
  * Toda imagem de disco — MBR ou GPT — traz a assinatura `0x55AA` nos bytes
@@ -89,6 +131,7 @@ export async function inspectSystemBuild(systemDir) {
     return {
       ok: false,
       device: null,
+      buildInfo: {},
       images: [],
       checksums: new Map(),
       errors: [
@@ -231,6 +274,7 @@ export async function inspectSystemBuild(systemDir) {
     ok: errors.length === 0,
     device,
     deviceId: String(device?.id || path.basename(path.resolve(systemDir))),
+    buildInfo: readBuildInfo(systemDir),
     virtual: isVirtualDevice(device, systemDir),
     images: candidatos,
     kernel,

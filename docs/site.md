@@ -165,6 +165,8 @@ página. Sem isso, um download incompleto publicaria uma página com menos cards
 | Versão | `release.system.version` |
 | Tamanho | `release.system.sizeHuman` |
 | Buildroot | `release.system.buildroot` |
+| Pilha gráfica (Mesa; + PanVK quando houver) | `release.system.graphics` |
+| Selo **ALFA** (pilha de teste, Mesa 26.3.3) | `release.system.graphics.alpha` |
 | SHA-256 completo | `release.system.imageSha256` |
 | Botões de checksum e instruções | anexos `<aparelho>-SHA256SUMS` e `<aparelho>-README.txt` |
 | Kernel e tamanho | `release.system.kernel` |

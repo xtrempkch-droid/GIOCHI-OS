@@ -2,7 +2,7 @@
 //
 // Separado do CLI para poder ser testado por import. Sob o sandbox, spawnar o
 // CLI falha com EPERM — e testar a função pura é melhor de qualquer forma.
-import { copyFileSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { loadAppsFromRoots } from "./apps.mjs";
@@ -15,7 +15,7 @@ import { inspectPortmaster } from "./portmaster.mjs";
 import { stripCompression } from "./names.mjs";
 import { decompressCommand, qemuBootConfig, renderQemuCommand } from "./qemu.mjs";
 import { readRootfsApps } from "./rootfs.mjs";
-import { imageExtension, inspectSystemBuild } from "./system.mjs";
+import { graphicsFromBuildInfo, imageExtension, inspectSystemBuild } from "./system.mjs";
 
 export const GENERATOR_VERSION = "0.1.0";
 
@@ -217,7 +217,8 @@ export async function runPackagePhase({
 
   const device = system.device || {};
   const deviceId = system.deviceId;
-  const releaseVersion = String(version || readBuildrootVersion(systemDir) || "dev");
+  const buildInfo = system.buildInfo || {};
+  const releaseVersion = String(version || buildInfo.buildroot || "dev");
 
   // O que está na imagem, lido de dentro dela. Só é possível no alvo virtual,
   // onde o rootfs é um arquivo solto, e no cartão cru, cuja partição ext4 é
@@ -458,7 +459,12 @@ export async function runPackagePhase({
     },
     system: {
       version: releaseVersion,
-      buildroot: String(device.buildroot || readBuildrootVersion(systemDir) || ""),
+      buildroot: String(device.buildroot || buildInfo.buildroot || ""),
+      // A pilha gráfica que o build declarou (`mesa=`, `mesa_alpha=`, `panvk=`).
+      // São dois níveis: a estável é o padrão; a ALFA é um workflow separado do
+      // Giochi System e só chega aqui por `system_run_id`. Sem isto, a única
+      // forma de saber qual pilha está na imagem é abrir o build-info.txt.
+      graphics: graphicsFromBuildInfo(buildInfo),
       kind: virtual ? "virtual" : "card",
       image: image.artifact.name,
       imageSha256: image.artifact.sha256,
@@ -726,14 +732,17 @@ async function finalizeArtifact({ sourcePath, compress }) {
   };
 }
 
-function readBuildrootVersion(systemDir) {
-  try {
-    const text = readFileSync(path.join(systemDir, "build-info.txt"), "utf8");
-    const match = text.match(/^buildroot=(.+)$/m);
-    return match ? match[1].trim() : "";
-  } catch {
-    return "";
-  }
+/**
+ * A linha `gráficos:` do README.
+ *
+ * O README é o único texto que acompanha a imagem; quem baixa tem de ver qual
+ * pilha gráfica está dentro sem abrir o `build-info.txt` (`mesa=`,
+ * `mesa_alpha=`, `panvk=`). Sem `graphics` (release antiga), não inventa.
+ */
+function graficosLinha(graphics) {
+  if (!graphics) return [];
+  const alfa = graphics.alpha ? "(ALFA)" : "(estável)";
+  return [`gráficos: Mesa ${graphics.mesa || "?"} ${alfa}${graphics.panvk ? " + PanVK" : ""}`];
 }
 
 /** O guia de uso publicado — o README da release aponta para ele.
@@ -748,6 +757,7 @@ function readmeFor(release) {
     `Giochi OS — ${release.device.name}`,
     `device: ${release.device.id} (${release.device.arch}) · tipo: ${release.system.kind === "virtual" ? "máquina virtual" : "cartão SD"}`,
     `buildroot: ${release.system.buildroot || "?"}`,
+    ...graficosLinha(release.system.graphics),
     `imagem: ${release.system.image}`,
     `tamanho: ${release.system.sizeHuman}`,
     `sha256: ${release.system.imageSha256}`,

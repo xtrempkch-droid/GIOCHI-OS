@@ -43,7 +43,12 @@ import { readRootfsApps } from "../scripts/lib/rootfs.mjs";
 import { generateSite } from "../scripts/lib/site.mjs";
 import { gerarGuia, resolverLink } from "../scripts/lib/help.mjs";
 import { idDeTitulo, inlineMarkdown, renderMarkdown } from "../scripts/lib/markdown.mjs";
-import { inspectSystemBuild, parseChecksums } from "../scripts/lib/system.mjs";
+import {
+  graphicsFromBuildInfo,
+  inspectSystemBuild,
+  parseChecksums,
+  readBuildInfo,
+} from "../scripts/lib/system.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -293,6 +298,59 @@ test("inspectSystemBuild recusa pasta inexistente", async () => {
   const result = await inspectSystemBuild(path.join(os.tmpdir(), "nao-existe-giochi"));
   assert.equal(result.ok, false);
   assert.equal(result.errors[0].code, "pasta_ausente");
+});
+
+// ── pilha gráfica: estável (Mesa 24.0.9) × ALFA (Mesa 26.3.3 + PanVK) ──
+
+test("readBuildInfo lê o build-info.txt como mapa chave → valor", () => {
+  withTempDir((dir) => {
+    write(
+      path.join(dir, "build-info.txt"),
+      [
+        "name=Giochi System",
+        "buildroot=2025.02",
+        "mesa=26.3.3",
+        "mesa_alpha=1",
+        "panvk=1",
+        "root_password=definida no build (não registrada)",
+        "",
+      ].join("\n"),
+    );
+    const info = readBuildInfo(dir);
+    assert.equal(info.buildroot, "2025.02");
+    assert.equal(info.mesa, "26.3.3");
+    assert.equal(info.mesa_alpha, "1");
+    // O valor pode conter `=`; o split é no PRIMEIRO.
+    assert.equal(info.root_password, "definida no build (não registrada)");
+  });
+});
+
+test("graphicsFromBuildInfo lê a pilha ALFA declarada pelo build", () => {
+  assert.deepEqual(
+    graphicsFromBuildInfo({ mesa: "26.3.3", mesa_alpha: "1", panvk: "1" }),
+    { mesa: "26.3.3", alpha: true, panvk: true },
+  );
+  // R35S (Mali-G31): o alfa fica panvk=0 — o campo vem do build, não é deduzido.
+  assert.deepEqual(
+    graphicsFromBuildInfo({ mesa: "26.3.3", mesa_alpha: "1", panvk: "0" }),
+    { mesa: "26.3.3", alpha: true, panvk: false },
+  );
+});
+
+test("graphicsFromBuildInfo trata build anterior a 27/12/2026 como estável", () => {
+  // Artefato antigo não tem `mesa=`, `mesa_alpha=` nem `panvk=`: a pilha era a
+  // do Buildroot 2025.02 (Mesa 24.0.9). Campo ausente não pode virar ALFA nem
+  // quebrar o manifesto.
+  assert.deepEqual(graphicsFromBuildInfo({}), {
+    mesa: "24.0.9",
+    alpha: false,
+    panvk: false,
+  });
+  assert.deepEqual(graphicsFromBuildInfo({ mesa_alpha: "0", panvk: "0", mesa: "24.0.9" }), {
+    mesa: "24.0.9",
+    alpha: false,
+    panvk: false,
+  });
 });
 
 // ── componente de boot × cartão ─────────────────────────────
@@ -1601,6 +1659,56 @@ test("README do alvo virtual aponta para o guia de uso", async () => {
   });
 });
 
+test("fase package lê a pilha gráfica do build-info e a publica no manifesto e no README", async () => {
+  // O Giochi System publica duas pilhas: estável (Mesa 24.0.9) e ALFA
+  // (Mesa 26.3.3 + PanVK). O build-info é onde ele diz qual está na imagem —
+  // sem isso, quem baixa só descobre abrindo o build-info.txt por dentro.
+  const casos = [
+    {
+      nome: "ALFA",
+      buildInfo: "name=Giochi System\nbuildroot=2025.02\nmesa=26.3.3\nmesa_alpha=1\npanvk=1\n",
+      esperado: { mesa: "26.3.3", alpha: true, panvk: true },
+      linha: /gráficos: Mesa 26\.3\.3 \(ALFA\) \+ PanVK/,
+    },
+    {
+      nome: "estável",
+      buildInfo: "name=Giochi System\nbuildroot=2025.02\nmesa=24.0.9\nmesa_alpha=0\npanvk=0\n",
+      esperado: { mesa: "24.0.9", alpha: false, panvk: false },
+      linha: /gráficos: Mesa 24\.0\.9 \(estável\)/,
+      nao: /PanVK/,
+    },
+    {
+      // Artefato anterior a 27/12/2026: sem as três linhas. Tratar como estável
+      // (naquelas imagens o Mesa é o 24.0.9 do Buildroot).
+      nome: "antigo sem campos",
+      buildInfo: "name=Giochi System\nbuildroot=2025.02\n",
+      esperado: { mesa: "24.0.9", alpha: false, panvk: false },
+      linha: /gráficos: Mesa 24\.0\.9 \(estável\)/,
+    },
+  ];
+
+  for (const caso of casos) {
+    await withTempDirAsync(async (dir) => {
+      const systemDir = path.join(dir, "out", caso.nome.replace(/\s+/g, "-"));
+      makeSystemOutput(systemDir);
+      write(path.join(systemDir, "build-info.txt"), caso.buildInfo);
+      const outDir = path.join(dir, "dist");
+
+      const result = await runPackagePhase({ systemDir, outDir, version: "1.0.0" });
+      assert.equal(result.ok, true, JSON.stringify(result.errors));
+      assert.deepEqual(
+        result.release.system.graphics,
+        caso.esperado,
+        `${caso.nome}: system.graphics divergente`,
+      );
+
+      const readme = readFileSync(path.join(outDir, "README.txt"), "utf8");
+      assert.match(readme, caso.linha, `${caso.nome}: linha de gráficos ausente no README`);
+      if (caso.nao) assert.doesNotMatch(readme, caso.nao, `${caso.nome}: PanVK não podia aparecer`);
+    });
+  }
+});
+
 test("site avisa para descomprimir antes de gravar no cartão", async () => {
   // O botão baixa um `.img.xz`. Quem gravar isso com `dd` produz um cartão que
   // não inicializa — e o aviso tem de estar no card, não só na seção "Gravar",
@@ -1668,6 +1776,29 @@ test("site de cartão cru não mostra aviso de descompressão", async () => {
     });
     const html = readFileSync(result.indexPath, "utf8");
     assert.ok(!html.includes(TEXTOS[PADRAO]["card.hintTitle"]), "cartão cru não avisa descompressão");
+  });
+});
+
+test("o card do site marca a pilha ALFA com selo e mostra o Mesa", () => {
+  // O fixture tem a X55 na pilha ALFA (Mesa 26.3.3 + PanVK) e o QEMU na
+  // estável (Mesa 24.0.9). Só o card ALFA leva o selo: um selo em todos não é
+  // aviso, e um `alpha` sem selo deixa o driver de teste passar por padrão.
+  withTempDir((dir) => {
+    const { resultado, html } = buildSingleFile(dir);
+    assert.equal(resultado.ok, true, JSON.stringify(resultado.errors));
+
+    assert.match(html, /class="badge badge-alfa" data-i18n="card\.alfa"/);
+    assert.match(html, /Mesa 26\.3\.3 \+ PanVK/);
+
+    const cards = html.split('<article class="card').slice(1);
+    const comSelo = cards.filter((card) => card.includes("badge-alfa"));
+    assert.equal(comSelo.length, 1, "só o card da pilha ALFA ganha o selo");
+    assert.match(comSelo[0], /Powkiddy X55/);
+
+    const estavel = cards.find((card) => card.includes("qemu-aarch64"));
+    assert.ok(estavel, "o card do alvo virtual tem de existir");
+    assert.match(estavel, /Mesa 24\.0\.9/);
+    assert.doesNotMatch(estavel, /badge-alfa/);
   });
 });
 
@@ -2585,6 +2716,10 @@ function makeSiteFixture(dir) {
       system: {
         version: "1.2.3",
         buildroot: "2025.02",
+        // Pilha ALFA no fixture de propósito: é o que faz o selo `card.alfa` e
+        // o campo `card.graphics` aparecerem no HTML e serem cobrados pelo
+        // teste de chaves.
+        graphics: { mesa: "26.3.3", alpha: true, panvk: true },
         kind: "card",
         image: "giochi-powkiddy-x55-1.2.3.img.xz",
         imageSha256: "a".repeat(64),
@@ -2605,6 +2740,7 @@ function makeSiteFixture(dir) {
       system: {
         version: "1.2.3",
         buildroot: "2025.02",
+        graphics: { mesa: "24.0.9", alpha: false, panvk: false },
         kind: "virtual",
         image: "giochi-qemu-aarch64-1.2.3.img.xz",
         imageSha256: "b".repeat(64),

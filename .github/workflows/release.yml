@@ -139,6 +139,13 @@ jobs:
           echo "matriz: $JSON"
 
       - name: Resolver o build do sistema
+        # O build padrão é sempre o ESTÁVEL (Mesa 24.0.9): todo run de
+        # `build-linux-arm64.yml` é dessa pilha. O ALFA (Mesa 26.3.3 + PanVK)
+        # mora em OUTRO workflow (`build-linux-arm64-alfa.yml`), então nunca
+        # aparece nesta consulta — e é por isso que ela não filtra por evento.
+        # Para publicar um ALFA de propósito, passe `system_run_id` com o id de
+        # um run do workflow ALFA: o download do artefato (`giochi-system-<id>`)
+        # não olha o workflow de origem.
         id: system
         run: |
           set -euo pipefail

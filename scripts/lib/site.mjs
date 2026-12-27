@@ -458,10 +458,22 @@ function renderObservacoes(release) {
       </aside>`;
 }
 
+/**
+ * "Mesa 26.3.3 + PanVK" — o valor do campo de pilha gráfica no card.
+ *
+ * A palavra ALFA/estável é selo traduzível (`card.alfa`), não texto fixo: o
+ * nome do Mesa e o "+ PanVK" são dado do build.
+ */
+function graphicsLabel(graphics) {
+  if (!graphics) return "";
+  return `Mesa ${graphics.mesa || "?"}${graphics.panvk ? " + PanVK" : ""}`;
+}
+
 /** Card de um aparelho: o que baixar, quanto pesa, o que tem dentro. */
 function renderRelease(release) {
   const device = release.device || {};
   const system = release.system || {};
+  const graphics = system.graphics || null;
   const apps = release.apps || { embedded: [], store: [] };
   const sha = String(system.imageSha256 || "");
   const virtual = isVirtualRelease(release);
@@ -504,12 +516,16 @@ function renderRelease(release) {
           <h2>${escapeHtml(device.name || device.id || "Dispositivo")}</h2>
           <p class="muted">${escapeHtml(device.id || "?")} · ${escapeHtml(device.arch || "?")} · <span data-i18n="${virtual ? "card.kindVirtual" : "card.kindCard"}"></span></p>
         </div>
-        <span class="badge">${escapeHtml(system.version || "dev")}</span>
+        <span class="badges">
+          ${graphics?.alpha ? `<span class="badge badge-alfa" data-i18n="card.alfa"></span>` : ""}
+          <span class="badge">${escapeHtml(system.version || "dev")}</span>
+        </span>
       </header>
 
       <dl class="specs">
         <div><dt data-i18n="card.size"></dt><dd>${escapeHtml(size)}</dd></div>
         <div><dt data-i18n="card.buildroot"></dt><dd>${escapeHtml(system.buildroot || "—")}</dd></div>
+        ${graphics ? `<div><dt data-i18n="card.graphics"></dt><dd>${escapeHtml(graphicsLabel(graphics))}</dd></div>` : ""}
         <div><dt data-i18n="card.appsImage"></dt><dd>${apps.embedded?.length || 0}</dd></div>
         <div><dt data-i18n="card.appsStore"></dt><dd>${apps.store?.length || 0}</dd></div>
         ${system.kernel ? `<div><dt data-i18n="card.kernel"></dt><dd class="mono">${escapeHtml(system.kernel.name)}</dd></div>` : ""}

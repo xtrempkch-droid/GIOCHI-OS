@@ -1012,3 +1012,40 @@ colocar as ROMs ou a BIOS.
   emuladores e colocar ROMs") recusa o guia que perde os comandos, os caminhos
   de ROM ou os nomes dos emuladores. O `docs/guia-uso.html` é regerado pelo
   `node scripts/build-help.mjs`, e o teste de HTML em dia continua valendo.
+
+## 7.17 Decisões (27/12/2026, a pilha gráfica em dois níveis)
+
+O GIOCHI-SYSTEM passou a publicar duas pilhas gráficas: a **estável** (Mesa
+24.0.9, Buildroot 2025.02) e a **ALFA** (Mesa 26.3.3 do fork
+`mesa-panfrost-rk3566`, com PanVK 1.3 na Bifrost v7). O pedido (`GIOCHI-OS#7`)
+foi: documentar que o build padrão é sempre o estável, propagar a pilha para o
+`release.json`, o `README.txt` e o site, e registrar o commit em que a leitura
+passou a valer.
+
+- **O build padrão é sempre o estável.** O `discover` consulta o último run
+  bem-sucedido de `build-linux-arm64.yml`; todo run desse workflow é estável. O
+  ALFA mora em outro workflow (`build-linux-arm64-alfa.yml`), que chama o
+  estável como reutilizável com `mesa_alpha: "true"` — ele nunca aparece na
+  consulta. Publicar um ALFA de propósito é passar `system_run_id` de um run do
+  workflow ALFA (o `download-artifact` não olha o workflow de origem).
+- **O `build-info.txt` é a fonte.** O `build-device.sh` grava `mesa=`,
+  `mesa_alpha=` (0/1) e `panvk=` (0/1) no artefato e na imagem.
+  `scripts/lib/system.mjs` (`readBuildInfo`, `graphicsFromBuildInfo`) lê os
+  três; `inspectSystemBuild` devolve `buildInfo`.
+- **Artefato anterior a 27/12/2026** não tem as linhas: `mesa_alpha` ausente é
+  `false`, `panvk` ausente é `false` e `mesa` ausente cai para `"24.0.9"` (é o
+  Mesa do Buildroot 2025.02 naquelas imagens). Nunca vira ALFA por acidente.
+- **`panvk` vem do build, não é deduzido.** Só X55/X35H (Bifrost v7) têm PanVK;
+  o R35S (Bifrost v6) sai `panvk=0` mesmo no ALFA.
+- **Onde a pilha aparece:** `release.json#system.graphics` (`mesa`, `alpha`,
+  `panvk`), a linha `gráficos: Mesa 26.3.3 (ALFA) + PanVK` (ou
+  `Mesa 24.0.9 (estável)`) no `README.txt`, e no site o selo `ALFA`
+  (`card.alfa`, dez idiomas) + o campo `Gráficos` do card. Sem `graphics`
+  (release antiga), o site não desenha nem selo nem campo.
+- **O README é o que quem baixa lê.** Sem a linha, a única forma de saber a
+  pilha é abrir o `build-info.txt` por dentro do artefato.
+
+Medido com o `assemble` nesta máquina, usando os `build-info.txt` reais das duas
+releases do GIOCHI-SYSTEM (`imagens` e `imagens-alfa`, build `3c60096`):
+estável → `{"mesa":"24.0.9","alpha":false,"panvk":false}`; ALFA (X55) →
+`{"mesa":"26.3.3","alpha":true,"panvk":true}`. 153 testes.

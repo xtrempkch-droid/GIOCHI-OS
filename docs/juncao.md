@@ -212,6 +212,68 @@ produz arquivo truncado **sem erro**. O hash de origem teria sido calculado sobr
 o arquivo íntegro; só o recálculo sobre a cópia prova que o que será publicado é
 aquilo mesmo.
 
+## Duas pilhas gráficas: o padrão é o estável
+
+Desde 27/12/2026 o GIOCHI-SYSTEM publica **duas pilhas gráficas** para o mesmo
+aparelho, e cada uma tem o seu lugar:
+
+| Pilha | Workflow no GIOCHI-SYSTEM | Mesa | Como o Giochi os chega nela |
+| --- | --- | --- | --- |
+| **estável** (padrão) | `build-linux-arm64.yml` | 24.0.9 (Buildroot 2025.02) | último run bem-sucedido desse workflow |
+| **ALFA** | `build-linux-arm64-alfa.yml` | 26.3.3 (`mesa-panfrost-rk3566`, OpenGL 3.3 Core) + PanVK 1.3 | só via `system_run_id` de um run do workflow ALFA |
+
+**O build padrão é sempre o estável.** O `discover` deste repositório busca:
+
+```text
+repos/<GIOCHI-SYSTEM>/actions/workflows/build-linux-arm64.yml/runs
+    ?branch=main&status=success&per_page=1
+```
+
+A consulta não filtra por evento, e não precisa: **todo run de
+`build-linux-arm64.yml` é estável**. O ALFA mora em **outro workflow**
+(`build-linux-arm64-alfa.yml` — "Build Giochi System ARM64 (ALFA)", só
+`workflow_dispatch`), que chama o estável como workflow reutilizável com
+`mesa_alpha: "true"`. Matriz, cache e nome do artefato são os mesmos
+(`giochi-system-<aparelho>`), mas o run do ALFA nunca aparece naquela consulta.
+
+Para publicar um ALFA de propósito, o `workflow_dispatch` daqui recebe
+`system_run_id` com o id de um run do workflow ALFA (o número na URL de Actions)
+— o `actions/download-artifact --run-id` não olha o workflow de origem, só o
+nome do artefato, que é o mesmo. Não há flag de pilha no `release.yml`: a pilha
+**vem declarada** pelo build.
+
+### O que o artefato declara, e o que a junção publica
+
+O `build-info.txt` (no artefato e em `/etc/giochi/build-info.txt` na imagem)
+traz três linhas desde 27/12/2026:
+
+```text
+mesa=26.3.3       # versão do Mesa na imagem
+mesa_alpha=1      # 1 = pilha ALFA; 0 = pilha estável (Mesa 24.0.9)
+panvk=1           # 1 = há PanVK (Vulkan) neste aparelho; 0 = não
+```
+
+O `assemble` lê esses campos e publica em `release.json#system.graphics`:
+
+```json
+"graphics": { "mesa": "26.3.3", "alpha": true, "panvk": true }
+```
+
+- **`README.txt`**: linha `gráficos: Mesa 26.3.3 (ALFA) + PanVK` quando `alpha`
+  é `true`; `gráficos: Mesa 24.0.9 (estável)` quando `false`.
+- **site**: selo **ALFA** no card do aparelho quando `alpha` é `true`, e o
+  campo `Gráficos` com `Mesa <versão>` (`+ PanVK` quando houver).
+- **artefato anterior a 27/12/2026** não tem as três linhas: `mesa_alpha`
+  ausente é lido como `0` (estável), `panvk` ausente é `false` e `mesa` ausente
+  cai para `"24.0.9"` — naquelas imagens o Mesa é o do Buildroot 2025.02. É o
+  contrato descrito em `GIOCHI-SYSTEM/docs/consumo-pelo-giochi-os.md`.
+- **`panvk` vem do build, não é deduzido**: só X55 e X35H (Mali-G52, Bifrost v7)
+  têm PanVK no alfa; o R35S (Mali-G31, Bifrost v6) sai `panvk=0` mesmo em ALFA.
+
+O Giochi System tem duas páginas de imagens cruas, `imagens` (estável) e
+`imagens-alfa` (teste) — nenhuma delas é a página deste repositório; a página de
+download é o `index.html` daqui.
+
 ## Manifesto
 
 `release.json` é o contrato que o site consome (`schemaVersion: 2`):
@@ -224,6 +286,7 @@ aquilo mesmo.
   "system": {
     "version": "0.1.0",
     "buildroot": "2024.02",
+    "graphics": { "mesa": "24.0.9", "alpha": false, "panvk": false },
     "kind": "virtual",
     "image": "giochi-qemu-aarch64-0.1.0.img.xz",
     "imageSha256": "…",
@@ -272,6 +335,11 @@ aquilo mesmo.
 
 Para imagem de cartão, `kind` é `"card"`, não há `boot` e `kernel` é `null`.
 
+`system.graphics` é aditivo no `schemaVersion: 2`: release antiga não tem o
+bloco, e o site o trata como ausente (sem campo nem selo). `mesa` é a versão do
+Mesa na imagem (string), `alpha` e `panvk` são booleanos — ver "Duas pilhas
+gráficas" acima.
+
 `input` é aditivo no `schemaVersion: 2` — release antiga não tem o bloco, e
 nada além do `README.txt` depende dele. `checked: false` significa "a imagem não
 foi inspecionada" (comprimida na origem, ou sem `debugfs`/`sfdisk`), não "não
@@ -302,6 +370,7 @@ como cartão.
 | Controle virtual incompleto na imagem | `gamepad_incompleto`; `input.virtualGamepad` publica o que falta |
 | Mapa sem calibração de eixo | `mapa_sem_calibracao` (aviso; a imagem é publicada) |
 | Imagem comprimida na origem, sem `debugfs`/`sfdisk` | `gamepad_nao_verificado`; `checked: false` |
+| Build sem `mesa=`/`mesa_alpha=`/`panvk=` (anterior a 27/12/2026) | pilha estável: `alpha: false`, `mesa: "24.0.9"`, `panvk: false` |
 | `debugfs`/`xz` ausentes na máquina | aviso; cai para catálogo e `gz` |
 
 ## O que este repositório não faz

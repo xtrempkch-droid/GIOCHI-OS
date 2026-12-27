@@ -164,12 +164,14 @@ code,pre,.mono{font-family:var(--mono)}
 .card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .card h2{font-size:19px;line-height:1.2}
 .card header p{font-size:12px;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .badge{
   font-family:var(--mono);font-size:11px;font-weight:700;
   padding:4px 10px;border-radius:99px;
   background:rgba(102,192,244,0.14);color:var(--accent);
   border:1px solid rgba(102,192,244,0.3);white-space:nowrap;
 }
+
 
 .specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
 .specs div{min-width:0}
@@ -206,6 +208,14 @@ details summary:hover{color:var(--text)}
 .card-vm .badge{
   background:rgba(139,92,246,0.16);color:#c4b5fd;
   border-color:rgba(139,92,246,0.35);
+}
+/* Pilha gráfica ALFA (Mesa 26.3.3 + PanVK): não é a padrão. O selo tem de
+   saltar do card — quem baixa sem ler o README não pode tomar o driver de
+   teste como a imagem estável. Vem depois de `.card-vm .badge` e com a mesma
+   especificidade para não virar roxo numa VM alfa. */
+.card .badge-alfa{
+  background:rgba(245,158,11,0.16);color:var(--warn);
+  border-color:rgba(245,158,11,0.42);
 }
 details.run{display:block}
 details.run > summary{color:var(--accent);font-weight:600}
