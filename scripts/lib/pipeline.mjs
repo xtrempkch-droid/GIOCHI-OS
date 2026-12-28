@@ -873,6 +873,12 @@ function readmeFor(release) {
       "  para instalar do cartão (no repositório do Giochi app):",
       "  bash scripts/aparelho.sh instalar-do-cartao",
       "",
+      "Para atualizar o sistema depois, sem regravar o cartão (por SSH):",
+      "  giochi-update --check     (compara /etc/giochi/os-version com a release)",
+      "  giochi-update --instalar  (confirmação: grava p1+p2, preserva /user, reinicia)",
+      "  Precisa de internet: Config › Rede e BT › Wi-Fi, ou giochi-net --usb.",
+      "  Imagens anteriores à 0.1.7.1 precisam de uma regravação pelo PC.",
+      "",
       `Guia de uso completo: ${GUIA_DE_USO}`,
       "",
     );

@@ -1,7 +1,7 @@
 # AGENTS.md — Giochi os
 
 > Handoff técnico deste repositório. Leia antes de continuar o trabalho.
-> Atualizado em: 15/11/2026.
+> Atualizado em: 28/12/2026.
 
 ## 1. Objetivo
 
@@ -41,7 +41,7 @@ Repositório no GitHub: `https://github.com/xtrempkch-droid/GIOCHI-OS`.
   `release-assets`.
 - `site/template.html` + `site/assets/style.css`, com card próprio para alvo
   virtual (bloco "Como iniciar no QEMU" e download do kernel).
-- 158 testes em `tests/pipeline.test.mjs`.
+- 160 testes em `tests/pipeline.test.mjs`.
 - Workflows: `validate.yml` (testes) e `release.yml` (`discover` → `package`
   matriz → `publish` → `deploy`).
 - Documentação em `docs/` (6 arquivos, incluindo `guia-uso.md`/`.html` e `regras.md`).
@@ -1120,3 +1120,35 @@ traz `system.version: "0.1.7"`, `system.image` só o nome, `system.imageSha256`
 `giochi-update --check --json` real, contra esse `release.json` e com o arquivo
 extraído do anexo, devolve `{"ok":true,"canal":"giochi-os","instalada":"0.1.7",
 "disponivel":false,"versao":"0.1.7"}`. 158 testes.
+
+## 7.19 Decisões (28/12/2026, o guia de uso em dia com o 0.1.7.1)
+
+O guia (`docs/guia-uso.md`, publicado como `docs/guia-uso.html`) estava parado em
+22/12/2026 — antes do OTA, do compat X11/Wayland, da pilha gráfica em dois
+níveis e das mudanças do launcher. O pedido foi atualizar o guia inteiro e
+publicar a `0.1.7.1`.
+
+- **OTA (§7.2)**: `giochi-update` e scripts, `--check`/`--baixar`/`--instalar`/
+  `--auto`/`--canal`/`--limpar`, o automático (`S55update` 20 s após o boot e
+  gancho do `giochi-net`), canais `giochi-os` (padrão) e `giochi-system`,
+  estado em `/user/.giochi/update/`, `/etc/giochi/os-version`, o que preserva
+  (MBR, p3) e os limites (sem A/B, sem assinatura, layout fixo, sem downgrade).
+  Qual versão é a primeira com o atualizador medido de ponta a ponta (`0.1.7.1`)
+  e que 0.1.6/anteriores regravam uma vez pelo PC (§7.3).
+- **Internet e Modo USB (§3.1, §3.2)**: o aparelho não sai para a internet
+  sozinho (`giochi-net`, Wi-Fi em **Config › Rede e BT**); Modo USB
+  RNDIS/ECM/Host/Armazenamento/Desligado, com o aviso de que trocar derruba o
+  `usb0` que carrega o SSH pelo cabo.
+- **Compat X11/Wayland (§5.8)**: `giochi-compat`, `cage` + Xwayland,
+  `bin/iniciar.sh` inserido pelo empacotador, `--forcar-visual`/`--forcar-kmsdrm`;
+  e o que **não** foi medido (um jogo real sob o `cage`).
+- **Launcher (§3)**: Config com seis categorias (Aparência com Escala e
+  Carrossel; Sistema com Desempenho, Driver de vídeo e Modo USB), carrossel
+  Recentes/Mais jogados com histórico em `/user/.config/giochi/played`, log
+  persistente em `/user/.giochi/launcher.log`.
+- **Pilha gráfica (§1, §2)**: o card mostra `Gráficos` e o selo ALFA; o padrão é
+  o estável (Mesa 24.0.9); o README traz `gráficos:`.
+- **Guia e README**: `help.mjs` meta description; o `README.txt` da release
+  ganhou o bloco "para atualizar depois" (`giochi-update --check/--instalar`).
+- **Testes** (2 novos): o guia tem os termos de OTA e de compat/Modo USB/
+  carrossel; o README do cartão tem `giochi-update --instalar`. 160 testes.

@@ -2,8 +2,9 @@
 
 Este é o guia de quem **usa** o Giochi, não o de quem compila. Ele cobre o
 caminho inteiro: gravar a imagem, ligar o aparelho, instalar apps e jogos pelo
-PC e, se quiser, instalar emuladores (RetroArch, PPSSPP e os cores) e copiar as
-ROMs para o cartão.
+PC, instalar emuladores (RetroArch, PPSSPP e os cores) e copiar as ROMs para o
+cartão — e, desde a 0.1.7.1, **atualizar o sistema pelo próprio aparelho**
+(§7.2).
 
 > Os programas de PC vivem no repositório
 > [Giochi app](https://github.com/xtrempkch-droid/GIOCHI-APP). Desde 01/12/2026
@@ -20,12 +21,19 @@ ROMs para o cartão.
 4. **Quer rodar emuladores?** Instale o RetroArch (e o PPSSPP, se quiser) e os
    cores pelo painel ou pela linha de comando (§6.2), e copie as ROMs para
    `/user/roms/<sistema>` (§6.4).
+5. **Atualizar depois**, sem regravar o cartão: o aparelho consulta a release e
+   baixa sozinho; gravar é só com confirmação — `giochi-update --instalar`
+   (§7.2). Precisa de internet (§3.1: Wi-Fi no **Config › Rede e BT**, ou pelo
+   cabo USB com `giochi-net --usb`).
 
 ## 1. O que vem na imagem — e o que não vem
 
 | Peça | Vem na imagem? | Onde |
 | --- | --- | --- |
 | Linux, kernel, boot e drivers | **sim** | — |
+| Atualização pelo aparelho (`giochi-update`, `S55update`) | **sim** | `/usr/bin`, `/etc/init.d` — consulta e baixa sozinho; grava só com confirmação (§7.2) |
+| Versão do Giochi os gravada na imagem | **sim** | `/etc/giochi/os-version` — o `giochi-update` a compara com o `release.json` |
+| Compat X11/Wayland (`cage` + Xwayland + `giochi-compat`) | **sim** | `/usr/bin` — jogos de desktop, Godot e do itch.io (§5.8) |
 | Launcher (a interface do aparelho) | **sim** | `/opt/giochi/apps/launcher` |
 | Apps de imagem (ex.: `musica`) | **sim** | `/opt/giochi/apps/<id>` |
 | Jogos embutidos no build | **sim** | `/opt/giochi/apps/<id>` — é onde a junção escreve; o launcher também lê `/opt/giochi/games/<id>` |
@@ -34,6 +42,16 @@ ROMs para o cartão.
 | Painel, store, forge e loja (GUI) | **não** | rodam no **PC** |
 | Pacote do PortMaster | **não** | sideload, instalado em `/user` |
 | Runtime do PortMaster (python3 + bubblewrap) | **sim** (opt-in do build) | o `README.txt` da release diz se entrou |
+
+**Pilha gráfica.** A imagem padrão usa o **Mesa 24.0.9 (estável)**. Existe um
+build **ALFA** (Mesa 26.3.3 + PanVK, só nos RK3566 X55/X35H), publicado à
+parte: na página de download o card traz o campo **Gráficos** e, no ALFA, o selo
+**ALFA** — o `README.txt` diz o mesmo na linha `gráficos:`. O build padrão é
+sempre o estável; o ALFA é para teste.
+
+**Diagnóstico no aparelho.** Em `/usr/bin` também estão `giochi-selftest` (o
+veredito resumido: PASS/WARN/FAIL/SKIP), `giochi-net` (rede e internet),
+`giochi-update` (atualização) e `giochi-usbnet` / `giochi-usb` (o cabo USB).
 
 A loja **não roda no aparelho**. O console é aarch64 e sem servidor de loja; o
 PC é onde você compra, organiza e envia. O que a imagem entrega é o sistema, o
@@ -50,10 +68,10 @@ Baixe o arquivo do **seu** aparelho na página de download. O nome segue
 sha256sum -c powkiddy-x55-SHA256SUMS
 
 # 2. descomprima — o dd grava bytes crus, não o .xz
-xz -dk giochi-powkiddy-x55-0.1.5.9.img.xz
+xz -dk giochi-powkiddy-x55-0.1.7.1.img.xz
 
 # 3. grave (troque /dev/sdX pelo cartão CERTO)
-sudo dd if=giochi-powkiddy-x55-0.1.5.9.img of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=giochi-powkiddy-x55-0.1.7.1.img of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 > **O cartão será apagado por completo.** Confira o nome do dispositivo duas
@@ -61,7 +79,8 @@ sudo dd if=giochi-powkiddy-x55-0.1.5.9.img of=/dev/sdX bs=4M conv=fsync status=p
 > é o erro que não tem desfazer.
 
 O `README.txt` que acompanha a release repete estes passos com os nomes da sua
-versão e diz quais apps vieram embutidos.
+versão, diz quais apps vieram embutidos e traz a pilha gráfica (`gráficos:`), o
+controle virtual e o runtime do PortMaster.
 
 ### O cartão tem três partições
 
@@ -82,6 +101,12 @@ pode ser `vfat` (FAT32, lido por tudo, teto de 4 GiB por arquivo) ou `ext4` —
 escolhido no build com `--user-fs`. A p2 **nunca** é FAT: sem bit de execução,
 symlink e device node, o sistema não sobe.
 
+Esse layout é fixo, e o atualizador pelo aparelho depende dele: o
+`giochi-update` grava `[32 KiB, início da p3)` da imagem nova no mesmo lugar do
+cartão, preservando o MBR e a p3 (§7.2). Se o MBR da imagem não casar com o do
+cartão — por exemplo, outra partição de sistema —, ele recusa e manda regravar
+pelo PC.
+
 ### O caminho mais seguro: `flash-sd.sh`
 
 Se você tem o repositório do Giochi System clonado, o script embutido confere o
@@ -90,8 +115,8 @@ relê o cartão e compara o SHA-256 com o da imagem, e ainda confere que o
 `PARTUUID` do `extlinux.conf` existe na tabela:
 
 ```bash
-sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.5.9.img /dev/sdX --list
-sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.5.9.img /dev/sdX --grow
+sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.7.1.img /dev/sdX --list
+sudo bash scripts/flash-sd.sh giochi-powkiddy-x55-0.1.7.1.img /dev/sdX --grow
 ```
 
 Sem `--yes` ele pede o caminho do destino digitado antes de apagar o cartão. O
@@ -101,28 +126,44 @@ no passo 2.
 ## 3. Primeiro boot e launcher
 
 Coloque o cartão, ligue e espere. Na primeira abertura o launcher pede o idioma
-(dez disponíveis) e usa inglês como padrão; depois disso, **Config › Aparência**
-troca idioma e tema — **Giochi Dark** ou **Star Dust** (o segundo acrescenta a
-camada de efeitos: brasas, scanlines, halo do foco).
+(dez disponíveis) e usa inglês como padrão; depois disso, a coluna **Config** tem
+seis categorias — `← →` ajusta a linha e a escolha vale na hora:
+
+| Categoria | O que tem |
+| --- | --- |
+| **Aparência** | Tema (**Giochi Dark** ou **Star Dust** — o segundo acrescenta a camada de efeitos: brasas, scanlines, halo do foco); Idioma; Escala (`acompanha o painel`); Carrossel (**Recentes** ou **Mais jogados**) |
+| **Som** | Volume geral; saída padrão |
+| **Rede e BT** | Wi-Fi (abre a lista de redes; `A` conecta, `X` mostra a senha); Bluetooth |
+| **Controle** | a legenda dos botões e **Testar controle** (diagnóstico ao vivo; `B` fecha) |
+| **Sistema** | Versão; Desempenho; Driver de vídeo (Panfrost, ou libmali experimental em imagem compilada com `GIOCHI_WITH_LIBMALI=1`); Modo USB (§3.2) |
+| **Sobre** | créditos |
 
 A **Home** abre no carrossel 3D dos jogos. Quando o pacote tem `capa.png`, a
 capa aparece no carrossel, na biblioteca e no ícone da aba Apps; sem ela vale o
 monograma gerado.
 
+O carrossel mostra até **cinco jogos**: no modo **Recentes** (padrão), os
+últimos abertos; no modo **Mais jogados**, os mais abertos. O histórico fica em
+`/user/.config/giochi/played` e a ficha do jogo mostra as horas e a data UTC da
+última abertura. Sem histórico, a Home cai nos primeiros cinco do catálogo.
+
 O launcher **relê o disco a cada 2 segundos**: instalar um app pela loja (ou um
 emulador) com ele aberto faz o cartão novo aparecer sozinho, sem reiniciar. O
-log diz o que mudou (`catálogo: entrou o app «x»`), o que responde "ele viu o
-meu?" — e não só "quantos ele vê".
+log persistente é `/user/.giochi/launcher.log` (rotação em 64 KiB) — no PC,
+`bash scripts/aparelho.sh log` mostra o `launcher.log`, o `init.log` do
+supervisor e o log manual. Ele diz o que mudou (`catálogo: entrou o app «x»`), o
+que responde "ele viu o meu?" — e não só "quantos ele vê".
 
 | Controle | O que faz |
 | --- | --- |
-| Direcional | move o foco |
+| Direcional + analógico | move o foco |
 | **A** | confirma; na Home, inicia o jogo |
 | **B** | volta um nível |
 | **X** | detalhes / ficha do jogo |
 | **Y** | busca |
 | **L1 / R1** | troca de aba (Início, Jogos, Apps, Config) |
 | **L2 / R2** | troca de sub-aba |
+| **Select** | ajustes rápidos |
 | **Start** | menu de energia |
 | **Start + B** (segurados) | força a saída de um jogo travado |
 | Volume | sobe/desce no mixer |
@@ -131,6 +172,48 @@ meu?" — e não só "quantos ele vê".
 O app **Música** lê a pasta `/user/musica` do cartão. Se ela estiver vazia, ele
 mostra o caminho que procurou — é o mesmo aviso que aparece no launcher quando
 não há jogo instalado.
+
+### 3.1 Internet no aparelho
+
+O aparelho **não sai para a internet sozinho**, de propósito: o cabo USB cria
+uma rede entre PC e console, e o `usb0` não anuncia rota nem DNS. A atualização
+pelo aparelho (§7.2) e o PortMaster (§5.6) precisam de internet, e há dois
+caminhos:
+
+- **Wi-Fi — sem PC.** No launcher, **Config › Rede e BT › Wi-Fi** abre a lista
+  de redes: escolha a sua, digite a senha (o teclado é QWERTY; `X` alterna
+  bolinhas/texto claro) e confirme em **Conectar**. A rede fica gravada em
+  `/etc/wpa_supplicant.conf` e reconecta em todo boot. Pelo SSH o mesmo é
+  `giochi-net --wifi "SSID" 'senha'`.
+- **Pelo cabo USB, com NAT no PC.** `giochi-net --usb` põe a rota e o DNS no
+  console e imprime os comandos do lado do PC (exigem root); `giochi-net
+  --limpar` desfaz. O R35S não tem rádio — ali o Wi-Fi aparece como `sem rádio
+  neste aparelho`.
+
+`giochi-net` sem argumentos diz se alcança a internet e **qual camada falhou**
+(rota default, DNS ou a sonda HTTPS); `aparelho.sh internet` a partir do
+repositório do PC faz a mesma pergunta. Quando a internet é provada, o
+`giochi-net` acerta o relógio (`S50hwclock start`) — a hora certa é pré-requisito
+do HTTPS, e a imagem recém-gravada nasce em 2017.
+
+### 3.2 O cabo USB e o Modo USB
+
+No modo padrão (`Device (RNDIS)`), o cabo liga o aparelho ao PC numa rede USB:
+o console responde em `10.55.0.2` e o SSH e o painel funcionam. **Config ›
+Sistema › Modo USB** troca o papel do conector com `← →`:
+
+| Modo | O que faz |
+| --- | --- |
+| `Device (RNDIS)` (padrão) | rede USB — é o que o painel e o SSH pelo cabo usam |
+| `Device (ECM)` | a mesma rede, para macOS/ChromeOS |
+| `Host (OTG)` | o console vira host USB (só em aparelho com `usb-role-switch`, como o R35S; o X55 recusa com um aviso na tela) |
+| `Armazenamento em massa` | expõe a partição de dados (`/user`, a p3) ao PC como um disco USB; **não persiste** — volta em RNDIS ao reiniciar |
+| `Desligado` | só carga |
+
+**Trocar de modo derruba o `usb0` que carrega o SSH pelo cabo.** Faça com o
+console na mão, não por SSH remoto: para voltar ao painel/SSH, escolha
+`Device (RNDIS)` de novo (ou reinicie). A escolha fica em
+`/user/.config/giochi/usb_mode`; o modo `Armazenamento em massa` não é gravado.
 
 ## 4. Onde cada coisa fica no aparelho
 
@@ -145,9 +228,14 @@ não há jogo instalado.
 | `/user/roms/<sistema>/` | ROMs dos emuladores — uma pasta por sistema (§6.4) |
 | `/user/retroarch` | RetroArch: runtime, cores (`cores/*.so`), config e saves |
 | `/user/ppsspp` | PPSSPP: runtime, jogos (`jogos/`), config e saves |
-| `/user/config` | configuração do launcher (idioma, tema) |
+| `/user/config` | configuração do launcher; a convenção atual é `/user/.config/giochi/` |
 | `/user/home` | `$HOME` do sandbox do PortMaster — não apague |
 | `/roms` | atalho (symlink) para `/user`, o nome que o PortMaster espera |
+| `/etc/giochi/os-version` | versão do Giochi os gravada na imagem — o `giochi-update` a compara com o `release.json` (§7.2) |
+| `/etc/giochi/build-info.txt` | build do Giochi System: `commit=`, `buildroot=`, `mesa=`, `mesa_alpha=`, `panvk=` |
+| `/user/.giochi/update/` | atualizador: `estado` (canal, última consulta, versão instalada, imagem baixada), `canal` e `auto.log` (§7.2) |
+| `/user/.giochi/launcher.log` | log do launcher (rotação em 64 KiB; `aparelho.sh log` mostra) |
+| `/user/.config/giochi/` | ajustes do launcher e histórico: `language`, `theme`, `home_carousel`, `played`, `usb_mode`, `video_driver`, `render`, `rotation`, `volume`, `brightness` |
 
 O launcher procura nas **quatro** raízes (`/opt/giochi/apps`,
 `/opt/giochi/games`, `/user/apps` e `/user/games`). O tipo (`app` ou `game`)
@@ -215,6 +303,10 @@ app/pc/painel/bin/giochi-painel
 # abra http://127.0.0.1:8710
 ```
 
+A página tem topo fixo com o estado à direita e navegação lateral por seções:
+**Console conectado**, **Pacotes (.giochi)**, **Publicar um app**, **itch.io** e
+**Emuladores e PortMaster**.
+
 1. **Ligue o aparelho no cabo USB.** O cabo cria uma interface de rede
    (`usb0`, aparelho em `10.55.0.2`), e o painel acha o console sozinho.
    Cartão no leitor também aparece; o painel diz **qual** dos dois respondeu.
@@ -228,8 +320,9 @@ app/pc/painel/bin/giochi-painel
    | `ssh` | verifica → envia → **extrai** → republica o catálogo | **sim** |
    | `cartão` | copia o `.giochi` para `<cartão>/games` | **não** |
 
-   No modo `ssh` o launcher vê o app/jogo na próxima abertura. No modo `cartão` o
-   arquivo fica parado em `games/` até alguém extrair — ver §5.3.
+   No modo `ssh` o launcher vê o app/jogo em até 2 s (ele relê o disco o tempo
+   todo, §3). No modo `cartão` o arquivo fica parado em `games/` até alguém
+   extrair — ver §5.3.
 4. A coluna **no console** da tabela distingue `instalado`, `só arquivo` e
    `não conferido`. "Só arquivo" é o caso clássico de pacote copiado e não
    instalado.
@@ -288,6 +381,12 @@ em `src/` é projeto, não pacote. Como preparar a pasta, o `metadata.json` e o
 `forge.json` está em
 [adicionar-app.md](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/adicionar-app.md).
 
+Se o `entrypoint` for um binário ELF `aarch64`, o empacotador (o `forge`, o
+`scripts/empacotar.mjs` e o importador do itch.io) insere um `bin/iniciar.sh`
+(mode `0755`) que chama `/usr/bin/giochi-compat -- ...` e aponta o `entrypoint`
+do pacote para ele — o launcher não muda. É o que faz um jogo de desktop (Godot
+3, build de itch.io que pede X11) abrir no aparelho; detalhe em §5.8.
+
 ### 5.6 PortMaster (sideload)
 
 O PortMaster não é conteúdo da loja: o pacote dele tem GPL dentro e vem de
@@ -323,6 +422,43 @@ com o nome, não desaparece.
 Passo a passo: seção **itch.io** → colar a API key (ela é usada na requisição e
 não é guardada) → **Ler coleções** → **importar \<arquivo\>**. Depois o pacote
 aparece como `SIDELOAD` na lista e o envio pede confirmação.
+
+Jogo `arm64` que pede X11/Wayland é embrulhado no `giochi-compat` na própria
+importação (§5.8); já os binários SDL2 ou nativos rodam direto.
+
+### 5.8 Jogos de desktop e Godot (X11/Wayland)
+
+Jogos `arm64` feitos para desktop (Godot 3, builds do itch.io, binários GLX) não
+falam KMSDRM: sem servidor gráfico eles morrem com `cannot open display` ou
+`libGL.so.1: cannot open shared object file`. As imagens atuais trazem `cage` +
+Xwayland + Mesa GLX + bibliotecas X11, e quem decide o caminho é o wrapper
+`/usr/bin/giochi-compat`, que lê o `DT_NEEDED` do ELF:
+
+- precisa de `libX11`/`libxcb`/`libGL`/`libwayland-client` → o jogo sobe dentro
+  de `cage` (Wayland) com Xwayland;
+- é SDL2, nativo ou um script → executa direto no KMSDRM, sem custo.
+
+O `.giochi` já sai com `bin/iniciar.sh` chamando o wrapper (§5.5), e o launcher
+abre o jogo pelo `entrypoint` normalmente. Para conferir no aparelho:
+
+```bash
+giochi-compat --check /user/games/meu-jogo/meu-jogo.arm64
+#   visual=1 — X11 (libX11.so.6 libGL.so.1)
+giochi-compat -- /user/games/meu-jogo/meu-jogo.arm64   # roda pelo caminho decidido
+```
+
+`--forcar-visual` força o cage e `--forcar-kmsdrm` força o caminho direto (as
+variáveis `GIOCHI_COMPAT_MODO=visual`/`kmsdrm` fazem o mesmo). Se o DRM estiver
+ocupado (o launcher ainda não soltou a tela), o wrapper sai **4** antes de subir
+o cage. A rotação dentro do cage vem do `panel orientation` do conector DRM —
+`Left Side Up` no X55, normal no R35S/X35H —, sem lista de aparelhos;
+`GIOCHI_CAGE_ROTATE=0|90|180|270` força um valor para teste.
+
+O que está **provado**: o empacotamento com `bin/iniciar.sh`, a decisão pelo
+`DT_NEEDED` e o launcher lançando o wrapper (medido no X55 em 27/12/2026). O que
+**não** foi medido ainda: um jogo rodando de verdade sob `cage`/Xwayland no
+aparelho — se a tela ficar preta, conferir com `giochi-compat --check` e testar
+`--forcar-kmsdrm`.
 
 ## 6. Emuladores: RetroArch, PPSSPP e cores
 
@@ -370,7 +506,7 @@ sucessor do Citra para 3DS, roda aqui porque existe em renderizador de software
 
 1. Abra o painel no PC (`app/pc/painel/bin/giochi-painel`) e conecte o console
    pelo cabo USB ou pela rede.
-2. Vá até a seção **Console** e encontre o bloco **Emuladores**.
+2. Vá até a seção **Emuladores e PortMaster** e encontre o bloco **Emuladores**.
 3. Cada item mostra `instalado` ou `não instalado`. Clique em
    **Instalar no console** no emulador desejado.
 4. Para os cores, instale primeiro o **RetroArch**. Depois instale `n64`, `nds`,
@@ -827,10 +963,17 @@ próprio script.
 - **No aparelho:** abra o launcher. Jogos ficam na aba Jogos; apps na aba Apps.
   Ele relê o disco a cada 2 s, então o que você instalou aparece sem reiniciar. A
   tela vazia diz em **quais pastas** o launcher procurou.
+- **No aparelho, veredito completo:** `giochi-selftest` imprime `PASS`/`WARN`/
+  `FAIL`/`SKIP` de rede, áudio, relógio, atualização, entre outros. `giochi-update`
+  (sem rede) diz a versão instalada e a disponível na release (§7.2).
 - **Pelo PC, por SSH:** `bash scripts/aparelho.sh diagnostico` mostra o catálogo
-  detectado, as quatro raízes e o espaço de `/user`.
+  detectado, as quatro raízes e o espaço de `/user`; `bash scripts/aparelho.sh
+  log` mostra o `launcher.log`, o `init.log` e o log manual; `bash scripts/aparelho.sh
+  verificar` compara o quadro renderizado com a referência.
 - **Pelo launcher, no terminal:** `giochi-launcher --listar` imprime quantos
   app(s) o catálogo tem.
+- **A versão do sistema:** `cat /etc/giochi/os-version` (desde a 0.1.7) — é o
+  mesmo texto do `system.version` da release.
 - **Pelo painel:** a coluna **no console** distingue instalado de "só arquivo".
 
 ### 7.1 Remover um app ou jogo
@@ -848,12 +991,85 @@ rm -rf /media/<você>/GIOCHI_USER/apps/<id>
 O que veio **na imagem** fica em `/opt/giochi`, que é somente leitura: para tirar
 um app embutido é preciso gravar outra imagem.
 
-### 7.2 Atualizar o sistema (e o que a gravação apaga)
+### 7.2 Atualizar o sistema pelo aparelho (OTA)
 
-Ainda não há atualização pelo aparelho. Versão nova é imagem nova gravada no
-cartão — e gravar o `.img` **apaga tudo**, inclusive a partição de dados
+Desde a **0.1.7** o aparelho tem o próprio atualizador, `giochi-update`. Ele
+consulta a release do Giochi os (este repositório), lê o `<aparelho>-release.json`
+e compara o `system.version` com a versão instalada — o arquivo gravado na
+imagem em `/etc/giochi/os-version` (o mesmo valor do `release.json`). A consulta
+e o download são automáticos; **a gravação só acontece com a sua confirmação**.
+
+**O automático.** O `S55update` agenda `giochi-update --auto` 20 s depois do
+boot; quando a internet aparece (`giochi-net --wifi`/`--usb`), o gancho do
+`giochi-net` dispara o mesmo. O `--auto` é `--check` + `--baixar`: consulta e
+baixa a imagem para `/user/.giochi/update/`, conferindo o `system.imageSha256`
+(do `.img.xz` comprimido). **Não instala nem reinicia.**
+
+**Pelo terminal (SSH).** O launcher ainda não tem a tela de atualização (§9), e
+por isso a confirmação hoje é por SSH:
+
+```bash
+ssh root@10.55.0.2 'giochi-update'            # estado: instalada e disponível
+ssh root@10.55.0.2 'giochi-update --check'    # consulta a release (texto)
+ssh root@10.55.0.2 'giochi-update --check --json'
+ssh root@10.55.0.2 'giochi-update --baixar'   # baixa e confere o sha256
+ssh root@10.55.0.2 'giochi-update --instalar' # confirmação: grava p1+p2 e reinicia
+ssh root@10.55.0.2 'giochi-update --limpar'   # apaga a imagem baixada
+```
+
+O `--instalar` baixa primeiro se ainda não houver imagem (`--baixar` faz só o
+download), confere o `sha256` de novo e então grava: copia `[32 KiB, início da
+p3)` da imagem nova para o mesmo lugar do cartão, **preservando o MBR e a p3**
+(`/user`, com apps, jogos, ROMs, emuladores e o estado do atualizador) e
+substituindo p1 e p2. No fim grava o estado em `/user/.giochi/update/estado` e
+reinicia. **Não desligue nem tire o cartão durante a gravação** (~1–2 min).
+
+**Canais.** O padrão é `giochi-os` — a release deste repositório
+(`releases/latest/download/<aparelho>-release.json` e `<system.image>`).
+`giochi-update --canal giochi-system` troca para as imagens do Giochi System
+(o canal `imagens`, que compara o `commit` do `build-info.txt`); o ALFA
+(`imagens-alfa`) não é canal de propósito. Para a maioria dos usuários o padrão
+`giochi-os` é o certo. O canal escolhido fica em `/user/.giochi/update/canal`.
+
+**O que o atualizador NÃO tem** (leia antes de contar com ele):
+
+- **Assinatura criptográfica.** A integridade é o `sha256` publicado no mesmo
+  release, por HTTPS — pega download truncado ou corrompido, não um repositório
+  comprometido.
+- **A/B nem rollback.** A imagem velha é sobrescrita; queda de energia no meio
+  da gravação deixa o cartão para regravar pelo PC (§7.3).
+- **Layout livre.** O MBR da imagem tem de casar com o do cartão (assinatura
+  `0x47494f43`, p1 FAT de 256 MiB, p2 ext4 de 1024 MiB, p3 na emenda). Divergiu,
+  ele recusa e manda regravar pelo PC.
+- **Downgrade.** Versão instalada mais nova que a do canal → "em dia".
+- **Redimensionar a p3.** Ela sobrevive, e o primeiro boot volta a crescer se
+  estiver vazia; o atualizador não mexe nela.
+- **Internet de graça.** O aparelho não sai para a internet sozinho: use o
+  Wi-Fi ou o `giochi-net --usb` (§3.1). Sem rede, `--check` sai com
+  `{"ok":false,"erro":"sem-internet"}`; e, com relógio atrasado demais, com
+  `{"ok":false,"erro":"relogio"}` (o `--check` chama `S50hwclock start` antes de
+  consultar, mas sem internet o NTP não acerta).
+
+As versões se comparam por componente numérico (`0.1.10` > `0.1.9`). Em
+`--check --json` a resposta é uma linha:
+
+```json
+{"ok":true,"canal":"giochi-os","instalada":"0.1.7.1","disponivel":false,"versao":"0.1.7.1","commit":"","tamanho_bytes":67875516,"baixado":false,"arquivo":""}
+```
+
+**De qual versão em diante.** A `0.1.6` e anteriores **não** têm `giochi-update`
+nem `/etc/giochi/os-version`; a `0.1.7` tem o atualizador, mas na versão dele anterior à
+correção de raiz ocupada (`EBUSY`) e à reserva de reinício. A **`0.1.7.1`** é
+a primeira com o atualizador medido de ponta a ponta no X55 (instalação completa,
+reinício, `/user` intacto). Quem está em imagem anterior: **regrave uma vez pelo
+PC** (§7.3) e daí em diante a atualização pode ser pelo aparelho.
+
+### 7.3 Regravar a imagem pelo PC (o que a gravação apaga)
+
+Gravar o `.img` novo **apaga tudo**, inclusive a partição de dados
 `GIOCHI_USER` (a p3), onde estão os jogos, os apps da loja, as músicas, as ROMs
-e os emuladores. O `.img` traz a p3 vazia.
+e os emuladores. O `.img` traz a p3 vazia. É o caminho para sair de uma imagem
+anterior à 0.1.7.1, para mudança de layout ou se a gravação pelo aparelho falhou.
 
 Antes de regravar:
 
@@ -881,10 +1097,17 @@ volta a crescer a p3 até o tamanho do cartão.
 | "Pacote sem assinatura" | conteúdo de terceiro (PortMaster, itch.io) | confirme o sideload (`--aceitar-sideload` / botão do painel) |
 | "Assinatura não confere" | pacote assinado com a chave do PC, aparelho confere com a dele | o painel oferece enviar assim mesmo e explica o que se perde |
 | "Sem espaço" | a partição `/user` encheu | `giochi-store espaco`; apague pacotes antigos ou use outro cartão |
-| O painel não acha o console | cabo, rede ou cartão | veja o campo `cabo:`; o aparelho responde em `10.55.0.2` pelo USB |
+| O painel não acha o console | cabo, rede, **Modo USB** errado ou cartão | veja o campo `cabo:`; em **Config › Sistema › Modo USB** o padrão é `Device (RNDIS)` (§3.2); `giochi-usbnet --status` diz o que falta |
+| O aparelho não atualiza: `giochi-update --check` diz `sem-internet` | o aparelho não tem rota para fora (o `usb0` não anuncia rota nem DNS) | Wi-Fi em **Config › Rede e BT** ou `giochi-net --wifi "SSID" 'senha'`; `giochi-net` diz qual camada falhou (§3.1) |
+| `giochi-update --check` diz `erro: relogio` | relógio antes do certificado HTTPS (imagem recém-gravada nasce em 2017) | conecte a internet e rode `/etc/init.d/S50hwclock start` (o `--check` tenta sozinho) |
+| `giochi-update` mostra `instalada: desconhecida` | imagem sem `/etc/giochi/os-version` (0.1.6 ou anterior) | regrave pelo PC uma vez (§7.3); da 0.1.7.1 em diante a versão está na imagem |
+| `giochi-update --instalar` diz `o layout da imagem não é o do cartão` | o MBR da imagem não é o do cartão (outra build/partições) | regrave o cartão pelo PC com a `.img` da release (§7.3) |
+| Falta de luz ou erro no meio da atualização pelo aparelho | não há A/B nem rollback; a imagem velha foi sobrescrita | regrave o cartão pelo PC (§7.3); a p3 (`/user`) continua lá |
+| Wi-Fi não lista redes / diz `sem rádio neste aparelho` | o R35S não tem rádio de Wi-Fi nem Bluetooth | use o cabo USB com NAT (`giochi-net --usb`, §3.1) ou outro aparelho |
+| Jogo Godot / itch.io morre com `cannot open display` ou `libGL.so.1` | o binário pede X11/Wayland e o pacote não passou pelo `giochi-compat` | `giochi-compat --check <binário>`; repacote com o forge (que insere `bin/iniciar.sh`) — §5.8 |
 | PortMaster não abre | runtime não incluído no build | `giochi-selftest` no aparelho; sem python3/bwrap o pacote não roda |
 | Controle responde no layout errado | controle virtual incompleto na imagem | `/etc/init.d/S52gamepad status`; o `README.txt` da release diz o veredito |
-| O jogo abre e fecha | dependência ausente ou GLES | veja o log em `/tmp/giochi.log`; o `README.txt` diz o que a imagem tem |
+| O jogo abre e fecha | dependência ausente ou GLES | veja o log em `/user/.giochi/launcher.log` (`aparelho.sh log`); o `README.txt` diz o que a imagem tem |
 
 Para problemas de emulador (RetroArch, PPSSPP e cores), veja a tabela própria
 em §6.9.
@@ -904,6 +1127,15 @@ em §6.9.
   o modo `ssh` pede o repositório clonado.
 - **Release dos programas de PC.** Enquanto não houver uma release do Giochi app
   com `dist/pc/`, gere os `.pyz` com `node scripts/empacotar-pc.mjs`.
+- **Botão de atualizar no launcher.** O `giochi-update` já atualiza pelo
+  aparelho (§7.2), mas o launcher ainda não tem a linha/tela de atualização — a
+  confirmação hoje é por SSH (`giochi-update --instalar`).
+- **A/B, rollback e assinatura criptográfica do OTA.** O atualizador grava p1+p2
+  por cima e confia no `sha256` publicado no release por HTTPS; queda de energia
+  na gravação exige regravar pelo PC (§7.3).
+- **Compat X11/Wayland medido com um jogo real.** O pacote, o wrapper e a
+  decisão pelo `DT_NEEDED` estão medidos; um jogo rodando sob `cage`/Xwayland no
+  aparelho ainda não foi medido (§5.8).
 
 ## 10. Máquina virtual (QEMU)
 
@@ -930,3 +1162,9 @@ cartão: gravar o disco num cartão SD não produz um aparelho que inicializa.
 - [Giochi app — tutorial dos emuladores](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/tutorial-emuladores.md)
 - [Giochi app — PortMaster](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/portmaster.md)
 - [Giochi System — emuladores e cores](https://github.com/xtrempkch-droid/GIOCHI-SYSTEM/blob/main/docs/emuladores.md)
+- [Giochi System — atualização pelo aparelho (OTA)](https://github.com/xtrempkch-droid/GIOCHI-SYSTEM/blob/main/docs/atualizacao.md)
+- [Giochi System — compat X11/Wayland](https://github.com/xtrempkch-droid/GIOCHI-SYSTEM/blob/main/docs/compat-x11-wayland.md)
+- [Giochi System — sistema base: USB, SSH, `giochi-net`](https://github.com/xtrempkch-droid/GIOCHI-SYSTEM/blob/main/docs/sistema-base.md)
+- [Giochi app — modo USB e atualização](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/usb-e-atualizacao.md)
+- [Giochi app — carrossel, driver de vídeo e log](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/carrossel-driver-log.md)
+- [Giochi app — Wi-Fi e Bluetooth](https://github.com/xtrempkch-droid/GIOCHI-APP/blob/main/docs/rede.md)

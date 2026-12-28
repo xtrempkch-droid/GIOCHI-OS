@@ -1643,6 +1643,7 @@ test("README do cartão ensina a instalar apps e jogos pela loja", async () => {
     assert.match(readme, /app\/pc\/painel\/bin\/giochi-painel/, "a loja roda no PC");
     assert.match(readme, /instalar-do-cartao/, "o modo cartão só copia; falta o instalador");
     assert.match(readme, /docs\/guia-uso\.html/, "o guia completo tem de estar linkado");
+    assert.match(readme, /giochi-update --instalar/, "o README tem de dizer como atualizar pelo aparelho");
   });
 });
 
@@ -2584,6 +2585,46 @@ test("o guia ensina a instalar emuladores e colocar ROMs", () => {
     "BIOS do PS2",
   ]) {
     assert.ok(html.includes(termo), `o guia não fala de emulador/ROM "${termo}"`);
+  }
+});
+
+test("o guia ensina a atualizar o sistema pelo aparelho (OTA)", () => {
+  // O `giochi-update` e o `/etc/giochi/os-version` existem desde a 0.1.7
+  // (GIOCHI-OS#8): sem o comando, o arquivo e os limites no guia o usuário
+  // regrava o cartão para pegar uma versão nova — ou promete botão no launcher
+  // que ainda não existe.
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  for (const termo of [
+    "giochi-update",
+    "--instalar",
+    "--check --json",
+    "giochi-os",
+    "/etc/giochi/os-version",
+    "/user/.giochi/update/",
+    "S55update",
+    "sem-internet",
+    "A/B",
+    "giochi-net",
+  ]) {
+    assert.ok(html.includes(termo), `o guia não fala de OTA "${termo}"`);
+  }
+});
+
+test("o guia cobre compat X11/Wayland, Modo USB e o carrossel", () => {
+  const html = readFileSync(path.join(ROOT, "docs", "guia-uso.html"), "utf8");
+  for (const termo of [
+    "giochi-compat",
+    "cage",
+    "Xwayland",
+    "bin/iniciar.sh",
+    "Modo USB",
+    "RNDIS",
+    "Armazenamento em massa",
+    "Carrossel",
+    "Mais jogados",
+    "launcher.log",
+  ]) {
+    assert.ok(html.includes(termo), `o guia não fala de "${termo}"`);
   }
 });
 
