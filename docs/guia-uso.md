@@ -1058,11 +1058,12 @@ As versões se comparam por componente numérico (`0.1.10` > `0.1.9`). Em
 ```
 
 **De qual versão em diante.** A `0.1.6` e anteriores **não** têm `giochi-update`
-nem `/etc/giochi/os-version`; a `0.1.7` tem o atualizador, mas na versão dele anterior à
-correção de raiz ocupada (`EBUSY`) e à reserva de reinício. A **`0.1.7.1`** é
-a primeira com o atualizador medido de ponta a ponta no X55 (instalação completa,
-reinício, `/user` intacto). Quem está em imagem anterior: **regrave uma vez pelo
-PC** (§7.3) e daí em diante a atualização pode ser pelo aparelho.
+nem `/etc/giochi/os-version` — nelas a versão nova entra regravando pelo PC
+(§7.3). A `0.1.7` já traz o atualizador; a **`0.1.7.1`** é a primeira com ele
+medido de ponta a ponta no X55 (instalação completa, reinício, `/user` intacto,
+relógio certo depois do reboot e sonda em `github.com`). Quem está em imagem
+anterior: **regrave uma vez pelo PC** (§7.3) e daí em diante a atualização pode
+ser pelo aparelho.
 
 ### 7.3 Regravar a imagem pelo PC (o que a gravação apaga)
 
